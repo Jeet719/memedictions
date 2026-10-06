@@ -50,8 +50,7 @@ export default function WalletStandardPanel() {
   if (!mounted) {
     return (
       <div>
-        Detectando wallets...
-      </div>
+         Detecting wallets... </div>
     );
   }
 
@@ -61,8 +60,7 @@ export default function WalletStandardPanel() {
   ) {
     return (
       <div>
-        Detectando wallets...
-      </div>
+         Detecting wallets... </div>
     );
   }
 
@@ -70,8 +68,7 @@ export default function WalletStandardPanel() {
     return (
       <div>
         <div>
-          Wallet conectada:
-        </div>
+           Connected wallet: </div>
 
         <strong>
           {connected.account.address}
@@ -88,8 +85,7 @@ export default function WalletStandardPanel() {
               disconnect.dispatch()
             }
           >
-            Desconectar wallet
-          </button>
+             Disconnect wallet </button>
         </div>
       </div>
     );
@@ -98,8 +94,7 @@ export default function WalletStandardPanel() {
   if (wallets.length === 0) {
     return (
       <div>
-        No se detectaron wallets compatibles con Solana Wallet Standard.
-      </div>
+         No Solana Wallet Standard compatible wallets were detected. </div>
     );
   }
 
@@ -110,8 +105,7 @@ export default function WalletStandardPanel() {
           marginBottom: 12,
         }}
       >
-        Wallets detectadas
-      </div>
+         Detected wallets </div>
 
       <div
         style={{
@@ -134,7 +128,7 @@ export default function WalletStandardPanel() {
                 )
               }
             >
-              Conectar {wallet.name}
+               Connect {wallet.name}
             </button>
           )
         )}

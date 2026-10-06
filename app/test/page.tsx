@@ -294,7 +294,7 @@ export default function DevnetPage() {
         }
       } catch (error) {
         console.error(
-          "No se pudo verificar Memedictions en Devnet:",
+          "Could not verify Memedictions on Devnet:",
           error
         );
 
@@ -649,7 +649,7 @@ export default function DevnetPage() {
 
     setErrorMessage("");
     setMessage(
-      "Nueva ronda lista. La wallet continúa conectada."
+      "New round ready. Your wallet remains connected."
     );
 
     setNextRoundCountdown(null);
@@ -859,7 +859,7 @@ export default function DevnetPage() {
       ) {
         throw new Error(
           data.error ||
-          "No se pudo recuperar la ronda desde Devnet."
+          "Could not recover the round from Devnet."
         );
       }
 
@@ -1007,7 +1007,7 @@ export default function DevnetPage() {
       ) {
         throw new Error(
           data?.error ||
-          "No se pudo consultar el saldo Devnet."
+          "Could not retrieve the Devnet balance."
         );
       }
 
@@ -1030,7 +1030,7 @@ export default function DevnetPage() {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "No se pudo consultar el saldo Devnet."
+          : "Could not retrieve the Devnet balance."
       );
 
     } finally {
@@ -1067,14 +1067,14 @@ export default function DevnetPage() {
 
     if (!connectedWallet) {
       setErrorMessage(
-        "Conecta una wallet compatible primero."
+        "Connect a compatible wallet first."
       );
       return;
     }
 
     if (!connectedWallet.signer) {
       setErrorMessage(
-        "La wallet conectada no permite firmar transacciones."
+        "The connected wallet cannot sign transactions."
       );
       return;
     }
@@ -1106,7 +1106,7 @@ export default function DevnetPage() {
 
       setErrorMessage(
 
-        "El mercado debe contener entre 2 y 16 caracteres."
+        "The market name must contain between 2 and 16 characters."
 
       );
 
@@ -1130,7 +1130,7 @@ export default function DevnetPage() {
 
       setErrorMessage(
 
-        "La duración de la ronda no es válida."
+        "The round duration is invalid."
 
       );
 
@@ -1143,7 +1143,7 @@ export default function DevnetPage() {
       openingPrice <= 0
     ) {
       setErrorMessage(
-        "El precio inicial debe ser un entero positivo."
+        "The opening price must be a positive integer."
       );
 
       return;
@@ -1159,7 +1159,7 @@ export default function DevnetPage() {
 
       setErrorMessage(
 
-        "La wallet no tiene SOL Devnet."
+        "The wallet has no Devnet SOL."
 
       );
 
@@ -1271,7 +1271,7 @@ export default function DevnetPage() {
 
           throw new Error(
 
-            "El contrato Memedictions todavía no está desplegado en Devnet."
+            "The Memedictions program is not deployed on Devnet."
 
           );
 
@@ -1281,7 +1281,7 @@ export default function DevnetPage() {
 
           prepared.error ||
 
-          "No se pudo preparar la ronda Devnet."
+          "Could not prepare the Devnet round."
 
         );
 
@@ -1311,7 +1311,7 @@ export default function DevnetPage() {
 
         throw new Error(
 
-          "La respuesta de preparación de ronda está incompleta."
+          "The round preparation response is incomplete."
 
         );
 
@@ -1349,7 +1349,7 @@ export default function DevnetPage() {
       );
 
       setMessage(
-        "Ronda preparada. Firma con Phantom para crearla en Devnet."
+        "Round prepared. Sign with your wallet to create it on Devnet."
       );
 
     } catch (error) {
@@ -1368,7 +1368,7 @@ export default function DevnetPage() {
 
           ? error.message
 
-          : "No se pudo crear la ronda Devnet."
+          : "Could not create the Devnet round."
 
       );
 
@@ -1402,14 +1402,14 @@ export default function DevnetPage() {
 
     if (!connectedWallet) {
       setErrorMessage(
-        "Conecta una wallet compatible primero."
+        "Connect a compatible wallet first."
       );
       return;
     }
 
     if (!preparedRound) {
       setErrorMessage(
-        "Primero prepara la ronda."
+        "Prepare the round first."
       );
       return;
     }
@@ -1422,7 +1422,7 @@ export default function DevnetPage() {
 
       if (!connectedWallet.signer) {
         throw new Error(
-          "La wallet conectada no tiene un signer disponible."
+          "The connected wallet does not have an available signer."
         );
       }
 
@@ -1433,7 +1433,7 @@ export default function DevnetPage() {
         )
       ) {
         throw new Error(
-          "La wallet conectada no soporta firma de transacciones."
+          "The connected wallet does not support transaction signing."
         );
       }
 
@@ -1472,7 +1472,7 @@ export default function DevnetPage() {
 
       if (!signedTransaction) {
         throw new Error(
-          "La wallet no devolvió una transacción firmada."
+          "The wallet did not return a signed transaction."
         );
       }
 
@@ -1517,7 +1517,7 @@ export default function DevnetPage() {
       ) {
         throw new Error(
           sent.error ||
-          "No se pudo enviar la ronda firmada a Devnet."
+          "Could not send the signed round transaction to Devnet."
         );
       }
 
@@ -1561,7 +1561,7 @@ export default function DevnetPage() {
       setPreparedRound(null);
 
       setMessage(
-        "Ronda de prueba creada correctamente en Solana Devnet."
+        "Test round created successfully on Solana Devnet."
       );
 
       await loadBalance(
@@ -1578,7 +1578,7 @@ export default function DevnetPage() {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "No se pudo crear la ronda Devnet."
+          : "Could not create the Devnet round."
       );
 
     } finally {
@@ -1593,14 +1593,14 @@ export default function DevnetPage() {
 
     if (!connectedWallet) {
       setErrorMessage(
-        "Conecta una wallet compatible primero."
+        "Connect a compatible wallet first."
       );
       return;
     }
 
     if (!connectedWallet.signer) {
       setErrorMessage(
-        "La wallet conectada no permite firmar transacciones."
+        "The connected wallet cannot sign transactions."
       );
       return;
     }
@@ -1612,14 +1612,14 @@ export default function DevnetPage() {
       )
     ) {
       setErrorMessage(
-        "La wallet conectada no soporta firma de transacciones."
+        "The connected wallet does not support transaction signing."
       );
       return;
     }
 
     if (!roundAddress) {
       setErrorMessage(
-        "Primero debes crear una ronda Devnet."
+        "Create a Devnet round first."
       );
       return;
     }
@@ -1630,7 +1630,7 @@ export default function DevnetPage() {
       points > 10000
     ) {
       setErrorMessage(
-        "Los puntos deben estar entre 1 y 10.000."
+        "PTS must be between 1 and 10,000."
       );
       return;
     }
@@ -1640,7 +1640,7 @@ export default function DevnetPage() {
       balance <= 0
     ) {
       setErrorMessage(
-        "La wallet no tiene SOL Devnet."
+        "The wallet has no Devnet SOL."
       );
       return;
     }
@@ -1696,13 +1696,13 @@ export default function DevnetPage() {
           "V2_DEVNET_PROGRAM_NOT_DEPLOYED"
         ) {
           throw new Error(
-            "El contrato Memedictions todavía no está desplegado en Devnet."
+            "The Memedictions program is not deployed on Devnet."
           );
         }
 
         throw new Error(
           prepared.error ||
-          "No se pudo preparar la predicción Devnet."
+          "Could not prepare the Devnet prediction."
         );
       }
 
@@ -1713,7 +1713,7 @@ export default function DevnetPage() {
           undefined
       ) {
         throw new Error(
-          "La respuesta de preparación de predicción está incompleta."
+          "The prediction preparation response is incomplete."
         );
       }
 
@@ -1757,7 +1757,7 @@ export default function DevnetPage() {
 
       if (!signedTransaction) {
         throw new Error(
-          "La wallet no devolvió una predicción firmada."
+          "The wallet did not return a signed prediction transaction."
         );
       }
 
@@ -1815,7 +1815,7 @@ export default function DevnetPage() {
       ) {
         throw new Error(
           sent.error ||
-          "No se pudo enviar la predicción Devnet."
+          "Could not send the Devnet prediction transaction."
         );
       }
 
@@ -1829,7 +1829,7 @@ export default function DevnetPage() {
       );
 
       setMessage(
-        "Predicción registrada correctamente en Solana Devnet."
+        "Prediction registered successfully on Solana Devnet."
       );
 
       await loadBalance(
@@ -1846,7 +1846,7 @@ export default function DevnetPage() {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "No se pudo registrar la predicción."
+          : "Could not register the prediction."
       );
 
     } finally {
@@ -1886,14 +1886,14 @@ export default function DevnetPage() {
 
     if (!connectedWallet) {
       setErrorMessage(
-        "Conecta una wallet compatible primero."
+        "Connect a compatible wallet first."
       );
       return;
     }
 
     if (!connectedWallet.signer) {
       setErrorMessage(
-        "La wallet conectada no permite firmar transacciones."
+        "The connected wallet cannot sign transactions."
       );
       return;
     }
@@ -1905,14 +1905,14 @@ export default function DevnetPage() {
       )
     ) {
       setErrorMessage(
-        "La wallet conectada no soporta firma de transacciones."
+        "The connected wallet does not support transaction signing."
       );
       return;
     }
 
     if (!roundAddress) {
       setErrorMessage(
-        "No existe una ronda Devnet para resolver."
+        "There is no Devnet round to resolve."
       );
       return;
     }
@@ -1922,7 +1922,7 @@ export default function DevnetPage() {
       closingPrice <= 0
     ) {
       setErrorMessage(
-        "El precio final debe ser un entero positivo."
+        "The closing price must be a positive integer."
       );
       return;
     }
@@ -1932,7 +1932,7 @@ export default function DevnetPage() {
       balance <= 0
     ) {
       setErrorMessage(
-        "La wallet no tiene SOL Devnet."
+        "The wallet has no Devnet SOL."
       );
       return;
     }
@@ -1986,7 +1986,7 @@ export default function DevnetPage() {
           "V2_DEVNET_PROGRAM_NOT_DEPLOYED"
         ) {
           throw new Error(
-            "El contrato Memedictions todavía no está desplegado en Devnet."
+            "The Memedictions program is not deployed on Devnet."
           );
         }
 
@@ -1995,7 +1995,7 @@ export default function DevnetPage() {
           "ROUND_NOT_FINISHED"
         ) {
           throw new Error(
-            "La ronda todavía no terminó según el reloj de Solana. Espera unos segundos y vuelve a intentarlo."
+            "The round has not ended according to the Solana clock. Wait a few seconds and try again."
           );
         }
 
@@ -2004,13 +2004,13 @@ export default function DevnetPage() {
           "ROUND_ALREADY_RESOLVED"
         ) {
           throw new Error(
-            "Esta ronda ya fue resuelta on-chain."
+            "This round has already been resolved on-chain."
           );
         }
 
         throw new Error(
           prepared.error ||
-          "No se pudo preparar la resolución Devnet."
+          "Could not prepare the Devnet resolution."
         );
       }
 
@@ -2022,7 +2022,7 @@ export default function DevnetPage() {
         !prepared.resultAddress
       ) {
         throw new Error(
-          "La respuesta de resolución está incompleta."
+          "The resolution response is incomplete."
         );
       }
 
@@ -2066,7 +2066,7 @@ export default function DevnetPage() {
 
       if (!signedTransaction) {
         throw new Error(
-          "La wallet no devolvió una resolución firmada."
+          "The wallet did not return a signed resolution transaction."
         );
       }
 
@@ -2124,7 +2124,7 @@ export default function DevnetPage() {
       ) {
         throw new Error(
           sent.error ||
-          "No se pudo resolver la ronda en Devnet."
+          "Could not resolve the round on Devnet."
         );
       }
 
@@ -2137,7 +2137,7 @@ export default function DevnetPage() {
       );
 
       setMessage(
-        "Ronda resuelta correctamente en Solana Devnet."
+        "Round resolved successfully on Solana Devnet."
       );
 
       await loadBalance(
@@ -2161,7 +2161,7 @@ export default function DevnetPage() {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "No se pudo resolver la ronda Devnet."
+          : "Could not resolve the Devnet round."
       );
 
     } finally {
@@ -2413,8 +2413,7 @@ export default function DevnetPage() {
                   letterSpacing: ".16em",
                 }}
               >
-                MEMEDICTIONS · HACKATHON TESTNET
-              </div>
+                 MEMEDICTIONS · HACKATHON DEVNET </div>
 
               <h1
                 style={{
@@ -2424,8 +2423,7 @@ export default function DevnetPage() {
                   letterSpacing: "-.03em",
                 }}
               >
-                Predice. Firma. Verifica on-chain.
-              </h1>
+                 Predict. Sign. Verify on-chain. </h1>
 
               <p
                 style={{
@@ -2436,10 +2434,7 @@ export default function DevnetPage() {
                   lineHeight: 1.6,
                 }}
               >
-                Entorno público de pruebas de Memedictions sobre Solana Devnet.
-                Crea una ronda, registra tu predicción y verifica el resultado
-                directamente on-chain.
-              </p>
+                 Public Memedictions testing on Solana Devnet. Create a round, submit your prediction and verify the result directly on-chain. </p>
 
               <div
                 style={{
@@ -2474,8 +2469,7 @@ export default function DevnetPage() {
                     fontWeight: 800,
                   }}
                 >
-                  PTS FICTICIOS
-                </span>
+                   TEST POINTS </span>
 
                 <span
                   style={{
@@ -2488,8 +2482,7 @@ export default function DevnetPage() {
                     fontWeight: 800,
                   }}
                 >
-                  SIN FONDOS REALES
-                </span>
+                   NO REAL FUNDS </span>
               </div>
             </div>
 
@@ -2506,8 +2499,8 @@ export default function DevnetPage() {
               }}
             >
               {programDeployed
-                  ? "DEVNET · Contrato desplegado"
-                  : "DEVNET · Contrato pendiente"}
+                  ? "DEVNET · Program deployed"
+                  : "DEVNET · Program not deployed"}
             </div>
           </div>
 
@@ -2527,7 +2520,7 @@ export default function DevnetPage() {
                 border: "1px solid rgba(255,255,255,.06)",
               }}
             >
-              <div style={{ color: "#8f879a", fontSize: 12 }}>RED</div>
+              <div style={{ color: "#8f879a", fontSize: 12 }}> NETWORK </div>
               <strong>Solana Devnet</strong>
             </div>
 
@@ -2539,8 +2532,8 @@ export default function DevnetPage() {
                 border: "1px solid rgba(255,255,255,.06)",
               }}
             >
-              <div style={{ color: "#8f879a", fontSize: 12 }}>PROGRESO</div>
-              <strong>{completedSteps}/{totalSteps} etapas completadas</strong>
+              <div style={{ color: "#8f879a", fontSize: 12 }}> PROGRESS </div>
+              <strong>{completedSteps}/{totalSteps}  steps completed </strong>
             </div>
 
             <div
@@ -2551,8 +2544,8 @@ export default function DevnetPage() {
                 border: "1px solid rgba(255,255,255,.06)",
               }}
             >
-              <div style={{ color: "#8f879a", fontSize: 12 }}>ACTIVO</div>
-              <strong>{market || "Sin mercado"}</strong>
+              <div style={{ color: "#8f879a", fontSize: 12 }}> ACTIVE </div>
+              <strong>{market || "No market"}</strong>
             </div>
 
             <div
@@ -2563,12 +2556,12 @@ export default function DevnetPage() {
                 border: "1px solid rgba(255,255,255,.06)",
               }}
             >
-              <div style={{ color: "#8f879a", fontSize: 12 }}>BALANCE WALLET · DEVNET</div>
+              <div style={{ color: "#8f879a", fontSize: 12 }}> WALLET BALANCE · DEVNET </div>
               <strong>
                 {balanceLoading
                   ? "Consultando..."
                   : balance === null
-                  ? "No disponible"
+                  ? "Unavailable"
                   : `${balance.toFixed(4)} SOL`}
               </strong>
             </div>
@@ -2598,17 +2591,13 @@ export default function DevnetPage() {
 
         <section style={cardStyle}>
           <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-            CÓMO PROBAR MEMEDICTIONS
-          </div>
+             HOW TO TEST MEMEDICTIONS </div>
 
           <h2 style={{ margin: "6px 0 8px" }}>
-            Completa un mercado de principio a fin
-          </h2>
+             Complete a market from start to finish </h2>
 
           <p style={{ ...mutedTextStyle, marginTop: 0 }}>
-            Todo ocurre sobre Solana Devnet. Los PTS son ficticios y no se
-            utilizan fondos reales.
-          </p>
+             Everything runs on Solana Devnet. PTS are test points with no monetary value. No real funds are used. </p>
 
           <div
             style={{
@@ -2619,12 +2608,12 @@ export default function DevnetPage() {
             }}
           >
             {[
-              ["01", "Conecta tu wallet", "Conecta una wallet compatible con Solana Devnet."],
-              ["02", "Crea una ronda", "Elige mercado, duración y precio inicial."],
-              ["03", "Predice", "Selecciona SUBE o BAJA y asigna PTS ficticios."],
-              ["04", "Espera el cierre", "La ronda permanece abierta hasta su tiempo de cierre."],
-              ["05", "Resuelve", "Registra el precio final y obtén SUBE, BAJA o VOID."],
-              ["06", "Verifica", "Comprueba el resultado registrado on-chain."],
+              ["01", "Connect your wallet", "Connect a Solana Devnet compatible wallet."],
+              ["02", "Create a round", "Choose the market, duration and opening price."],
+              ["03", "Predict", "Select UP or DOWN and assign test points."],
+              ["04", "Wait for closing", "The round remains open until its closing time."],
+              ["05", "Resolve", "Enter the closing price to calculate UP, DOWN or VOID."],
+              ["06", "Verify", "Verify the result recorded on-chain."],
             ].map(([number, title, description]) => (
               <div
                 key={number}
@@ -2678,17 +2667,13 @@ export default function DevnetPage() {
               letterSpacing: ".08em",
             }}
           >
-            TESTING PÚBLICO · SOLANA DEVNET
-          </div>
+             PUBLIC TESTING · SOLANA DEVNET </div>
 
           <h2 style={{ marginTop: 8 }}>
-            Cómo probar Memedictions
-          </h2>
+             How to test Memedictions </h2>
 
           <p style={mutedTextStyle}>
-            Esta versión está disponible para testing público.
-            Todo funciona sobre Solana Devnet y no utiliza dinero real.
-          </p>
+             This version is available for public testing. Everything runs on Solana Devnet and uses no real money. </p>
 
           <div
             style={{
@@ -2703,10 +2688,8 @@ export default function DevnetPage() {
               lineHeight: 1.6,
             }}
           >
-            <strong>Recomendado:</strong>{" "}
-            usa Solflare y verifica que tu wallet esté conectada
-            a <strong>Solana Devnet</strong> antes de firmar.
-          </div>
+            <strong> Recommended: </strong>{" "}
+             use Solflare and make sure your wallet is connected to <strong>Solana Devnet</strong>  before signing. </div>
 
           <div
             style={{
@@ -2720,33 +2703,33 @@ export default function DevnetPage() {
             {[
               [
                 "1",
-                "Conecta tu wallet",
-                "Usa una wallet compatible con Solana Wallet Standard.",
+                "Connect your wallet",
+                "Use a Solana Wallet Standard compatible wallet.",
               ],
               [
                 "2",
-                "Ten SOL Devnet",
-                "Necesitas una pequeña cantidad de SOL de prueba para las comisiones de red.",
+                "Get Devnet SOL",
+                "You need a small amount of test SOL for network fees.",
               ],
               [
                 "3",
-                "Crea una ronda",
-                "Selecciona mercado, duración y precio inicial.",
+                "Create a round",
+                "Select the market, duration and opening price.",
               ],
               [
                 "4",
-                "Haz tu predicción",
-                "Elige SUBE o BAJA y asigna PTS ficticios.",
+                "Submit your prediction",
+                "Choose UP or DOWN and assign test points.",
               ],
               [
                 "5",
-                "Espera y resuelve",
-                "Al finalizar la ronda, introduce el precio final y resuelve on-chain.",
+                "Wait and resolve",
+                "After the round ends, enter the closing price and resolve it on-chain.",
               ],
               [
                 "6",
-                "Verifica el resultado",
-                "La ronda, predicción y resolución pueden comprobarse en Solana Explorer.",
+                "Verify the result",
+                "The round, prediction and resolution can be verified on Solana Explorer.",
               ],
             ].map(([number, title, description]) => (
               <div
@@ -2825,8 +2808,7 @@ export default function DevnetPage() {
                 textDecoration: "none",
               }}
             >
-              Conseguir SOL Devnet ↗
-            </a>
+               Get Devnet SOL ↗ </a>
           </div>
 
           <div
@@ -2842,12 +2824,8 @@ export default function DevnetPage() {
               lineHeight: 1.6,
             }}
           >
-            <strong>Importante:</strong>{" "}
-            los PTS utilizados en Memedictions son ficticios.
-            Esta demo no mueve tokens ni dinero real.
-            SOL Devnet se utiliza únicamente para pagar
-            las comisiones de las transacciones de prueba.
-          </div>
+            <strong> Important: </strong>{" "}
+             PTS are test points with no monetary value. This demo does not transfer real tokens or real money. Devnet SOL is only used to pay test transaction fees. </div>
 
           <p
             style={{
@@ -2856,10 +2834,7 @@ export default function DevnetPage() {
               marginBottom: 0,
             }}
           >
-            Esta versión sigue en desarrollo.
-            Si encuentras algún problema durante las pruebas,
-            tu feedback es bienvenido.
-          </p>
+             This version is still in development. If you encounter any issues while testing, your feedback is welcome. </p>
         </section>
 
         <section style={cardStyle}>
@@ -2874,9 +2849,8 @@ export default function DevnetPage() {
           >
             <div>
               <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-                ESTADO GENERAL
-              </div>
-              <h2 style={{ margin: "6px 0 0" }}>Checklist Devnet</h2>
+                 OVERALL STATUS </div>
+              <h2 style={{ margin: "6px 0 0" }}> Devnet checklist </h2>
             </div>
 
             <span
@@ -2892,7 +2866,7 @@ export default function DevnetPage() {
                 fontWeight: 700,
               }}
             >
-              {flowCompleted ? "Flujo completado" : "Preparando pruebas"}
+              {flowCompleted ? "Flow completed" : "Preparing tests"}
             </span>
           </div>
 
@@ -2905,12 +2879,12 @@ export default function DevnetPage() {
             }}
           >
             {[
-              [walletReady, "Wallet conectada"],
-              [hasBalance, "SOL Devnet disponible"],
-              [roundReady, "Ronda Devnet creada"],
-              [predictionReady, "Predicción registrada"],
-              [resultReady, "Ronda resuelta"],
-              [programDeployed, "Contrato Memedictions desplegado"],
+              [walletReady, "Wallet connected"],
+              [hasBalance, "Devnet SOL available"],
+              [roundReady, "Devnet round created"],
+              [predictionReady, "Prediction registered"],
+              [resultReady, "Round resolved"],
+              [programDeployed, "Memedictions program deployed"],
             ].map(([ready, label]) => (
               <div
                 key={String(label)}
@@ -2939,12 +2913,10 @@ export default function DevnetPage() {
 
         <section style={cardStyle}>
           <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-            PASO 1
-          </div>
+             STEP 1 </div>
           <h2 style={{ marginTop: 6 }}>Wallet</h2>
           <p style={mutedTextStyle}>
-            Tu wallet firma cada transacción directamente en Solana Devnet.
-          </p>
+             Your wallet signs each transaction directly on Solana Devnet. </p>
 
           {walletAddress && (
             <>
@@ -2963,9 +2935,9 @@ export default function DevnetPage() {
               >
                 <strong>
                   {balanceLoading
-                    ? "Consultando balance..."
+                    ? "Retrieving balance..."
                     : balance === null
-                    ? "Balance no disponible"
+                    ? "Balance unavailable"
                     : `${balance.toFixed(6)} SOL Devnet`}
                 </strong>
 
@@ -2985,8 +2957,7 @@ export default function DevnetPage() {
                     color: "#ffffff",
                   }}
                 >
-                  Actualizar balance
-                </button>
+                   Refresh balance </button>
               </div>
             </>
           )}
@@ -3007,8 +2978,7 @@ export default function DevnetPage() {
                 letterSpacing: ".08em",
               }}
             >
-              WALLET SOLANA
-            </div>
+               SOLANA WALLET </div>
 
             <p
               style={{
@@ -3016,9 +2986,7 @@ export default function DevnetPage() {
                 marginTop: 8,
               }}
             >
-              Conecta una wallet compatible con Wallet Standard
-              para firmar directamente en Solana Devnet.
-            </p>
+               Connect a Wallet Standard compatible wallet to sign directly on Solana Devnet. </p>
 
             <WalletStandardPanel />
           </div>
@@ -3026,13 +2994,10 @@ export default function DevnetPage() {
 
         <section style={cardStyle}>
           <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-            PASO 2
-          </div>
-          <h2 style={{ marginTop: 6 }}>Crear ronda de prueba</h2>
+             STEP 2 </div>
+          <h2 style={{ marginTop: 6 }}> Create a test round </h2>
           <p style={mutedTextStyle}>
-            Define el mercado, la duración y el precio inicial. La ronda V2
-            será firmada desde tu wallet y registrada on-chain en Solana Devnet.
-          </p>
+             Define the market, duration and opening price. Your wallet signs the V2 round transaction and records it on Solana Devnet. </p>
 
           <div
             style={{
@@ -3043,7 +3008,7 @@ export default function DevnetPage() {
             }}
           >
             <label>
-              <span style={{ fontWeight: 700 }}>Mercado</span>
+              <span style={{ fontWeight: 700 }}> Market </span>
               <input
                 value={market}
                 onChange={(event) => setMarket(event.target.value.toUpperCase())}
@@ -3053,21 +3018,21 @@ export default function DevnetPage() {
             </label>
 
             <label>
-              <span style={{ fontWeight: 700 }}>Duración</span>
+              <span style={{ fontWeight: 700 }}> Duration </span>
               <select
                 value={durationSeconds}
                 onChange={(event) => setDurationSeconds(Number(event.target.value))}
                 disabled={roundReady}
                 style={inputStyle}
               >
-                <option value={120}>2 minutos</option>
-                <option value={180}>3 minutos</option>
-                <option value={300}>5 minutos</option>
+                <option value={120}> 2 minutes </option>
+                <option value={180}> 3 minutes </option>
+                <option value={300}> 5 minutes </option>
               </select>
             </label>
 
             <label>
-              <span style={{ fontWeight: 700 }}>Precio inicial</span>
+              <span style={{ fontWeight: 700 }}> Opening price </span>
               <input
                 type="number"
                 min={1}
@@ -3109,14 +3074,14 @@ export default function DevnetPage() {
             }}
           >
             {roundPreparing
-              ? "Preparando ronda..."
+              ? "Preparing round..."
               : roundSending
-              ? "Firmando y enviando..."
+              ? "Signing and sending..."
               : roundReady
-              ? "✓ Ronda creada"
+              ? "✓ Round created"
               : preparedRound
-              ? "Firmar con wallet"
-              : "Preparar ronda"}
+              ? "Sign with wallet"
+              : "Prepare round"}
           </button>
 
           {roundAddress && (
@@ -3135,8 +3100,7 @@ export default function DevnetPage() {
                   fontWeight: 700,
                 }}
               >
-                Ver Round PDA en Solana Explorer ↗
-              </a>
+                 View Round PDA on Solana Explorer ↗ </a>
 
               {roundId && (
                 <p style={{ ...mutedTextStyle, marginBottom: 0 }}>
@@ -3149,8 +3113,7 @@ export default function DevnetPage() {
           {roundSignature && (
             <div style={{ marginTop: 16 }}>
               <p style={{ ...mutedTextStyle, margin: 0 }}>
-                ✓ Creación registrada en Solana Devnet.
-              </p>
+                 ✓ Creation registered on Solana Devnet. </p>
               <a
                 href={explorerTransactionUrl(roundSignature)}
                 target="_blank"
@@ -3163,21 +3126,17 @@ export default function DevnetPage() {
                   fontWeight: 700,
                 }}
               >
-                Ver creación en Solana Explorer ↗
-              </a>
+                 View creation on Solana Explorer ↗ </a>
             </div>
           )}
         </section>
 
         <section style={cardStyle}>
           <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-            PASO 3
-          </div>
-          <h2 style={{ marginTop: 6 }}>Predicción</h2>
+             STEP 3 </div>
+          <h2 style={{ marginTop: 6 }}> Prediction </h2>
           <p style={mutedTextStyle}>
-            Elige una dirección y asigna PTS ficticios. No se transfieren tokens
-            ni dinero real.
-          </p>
+             Choose a direction and assign test points. No real tokens or money are transferred. </p>
 
           {!roundReady && (
             <div
@@ -3190,8 +3149,7 @@ export default function DevnetPage() {
                 border: "1px solid #332940",
               }}
             >
-              Primero crea una ronda de prueba.
-            </div>
+               Create a test round first. </div>
           )}
 
           <div
@@ -3219,8 +3177,7 @@ export default function DevnetPage() {
                 fontWeight: 900,
               }}
             >
-              ↑ SUBE
-            </button>
+               ↑ UP </button>
 
             <button
               type="button"
@@ -3239,12 +3196,11 @@ export default function DevnetPage() {
                 fontWeight: 900,
               }}
             >
-              ↓ BAJA
-            </button>
+               ↓ DOWN </button>
           </div>
 
           <label style={{ display: "block", marginTop: 18 }}>
-            <span style={{ fontWeight: 700 }}>Puntos ficticios</span>
+            <span style={{ fontWeight: 700 }}> Test points </span>
             <input
               type="number"
               min={1}
@@ -3286,12 +3242,12 @@ export default function DevnetPage() {
             }}
           >
             {predictionPreparing
-              ? "Preparando predicción..."
+              ? "Preparing prediction..."
               : predictionSending
-              ? "Firmando y enviando..."
+              ? "Signing and sending..."
               : predictionReady
-              ? "✓ Predicción registrada"
-              : "Registrar predicción"}
+              ? "✓ Prediction registered"
+              : "Submit prediction"}
           </button>
 
           {predictionAddress && (
@@ -3310,8 +3266,7 @@ export default function DevnetPage() {
                   fontWeight: 700,
                 }}
               >
-                Ver Prediction PDA en Solana Explorer ↗
-              </a>
+                 View Prediction PDA on Solana Explorer ↗ </a>
 
               <div
                 style={{
@@ -3323,10 +3278,10 @@ export default function DevnetPage() {
                 }}
               >
                 <span>
-                  Dirección: <strong style={{ color: "#ffffff" }}>{direction}</strong>
+                   Direction: <strong style={{ color: "#ffffff" }}>{direction === "SUBE" ? "UP" : direction === "BAJA" ? "DOWN" : direction}</strong>
                 </span>
                 <span>
-                  Stake demo: <strong style={{ color: "#ffffff" }}>{points} PTS</strong>
+                   Test points: <strong style={{ color: "#ffffff" }}>{points} PTS</strong>
                 </span>
               </div>
             </div>
@@ -3335,8 +3290,7 @@ export default function DevnetPage() {
           {predictionSignature && (
             <div style={{ marginTop: 16 }}>
               <p style={{ ...mutedTextStyle, margin: 0 }}>
-                ✓ Predicción registrada en Solana Devnet.
-              </p>
+                 ✓ Prediction registered on Solana Devnet. </p>
               <a
                 href={explorerTransactionUrl(predictionSignature)}
                 target="_blank"
@@ -3349,19 +3303,17 @@ export default function DevnetPage() {
                   fontWeight: 700,
                 }}
               >
-                Ver predicción en Solana Explorer ↗
-              </a>
+                 View prediction on Solana Explorer ↗ </a>
             </div>
           )}
         </section>
 
         <section style={cardStyle}>
           <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-            PASO 4
-          </div>
-          <h2 style={{ marginTop: 6 }}>Esperar / Resolver</h2>
+             STEP 4 </div>
+          <h2 style={{ marginTop: 6 }}> Wait / Resolve </h2>
 
-          {!roundReady && <p style={mutedTextStyle}>Todavía no existe una ronda de prueba.</p>}
+          {!roundReady && <p style={mutedTextStyle}> No test round exists yet. </p>}
 
           {roundReady && !roundExpired && (
             <div
@@ -3373,11 +3325,11 @@ export default function DevnetPage() {
                 border: "1px solid #29463b",
               }}
             >
-              <strong style={{ color: "#8fffc9" }}>Ronda abierta</strong>
+              <strong style={{ color: "#8fffc9" }}> Round open </strong>
 
               {remainingSeconds !== null && (
                 <p style={{ marginBottom: 8 }}>
-                  Tiempo restante aproximado:{" "}
+                   Approximate time remaining: {" "}
                   <strong style={{ color: "#63e6a9", fontSize: 20 }}>
                     {formatRemainingTime(remainingSeconds)}
                   </strong>
@@ -3385,9 +3337,7 @@ export default function DevnetPage() {
               )}
 
               <p style={{ ...mutedTextStyle, marginBottom: 0 }}>
-                El endpoint de resolución utiliza el reloj de Solana Devnet como
-                autoridad temporal final.
-              </p>
+                 The resolution endpoint uses the Solana Devnet clock as the final authority for round timing. </p>
             </div>
           )}
 
@@ -3404,8 +3354,7 @@ export default function DevnetPage() {
                   fontWeight: 700,
                 }}
               >
-                La ronda está lista para resolver.
-              </div>
+                 The round is ready to resolve. </div>
 
               <div
                 style={{
@@ -3414,8 +3363,7 @@ export default function DevnetPage() {
               >
                 <label>
                   <span style={{ fontWeight: 700 }}>
-                    Precio final
-                  </span>
+                     Closing price </span>
 
                   <input
                     type="number"
@@ -3436,9 +3384,7 @@ export default function DevnetPage() {
                     marginBottom: 0,
                   }}
                 >
-                  Memedictions calcula automáticamente SUBE, BAJA o VOID
-                  comparando el precio inicial con el precio final.
-                </p>
+                   The round authority enters the closing price manually. Memedictions compares it with the opening price to calculate UP, DOWN or VOID. This demo does not use an automatic price oracle. </p>
               </div>
 
               <button
@@ -3465,10 +3411,10 @@ export default function DevnetPage() {
                 }}
               >
                 {closePreparing
-                  ? "Preparando resolución..."
+                  ? "Preparing resolution..."
                   : closeSending
-                  ? "Firmando y enviando..."
-                  : "Resolver automáticamente en Devnet"}
+                  ? "Signing and sending..."
+                  : "Resolve round on Devnet"}
               </button>
             </>
           )}
@@ -3485,8 +3431,7 @@ export default function DevnetPage() {
                 fontWeight: 800,
               }}
             >
-              ✓ Ronda resuelta on-chain.
-            </div>
+               ✓ Round resolved on-chain. </div>
           )}
         </section>
 
@@ -3510,14 +3455,12 @@ export default function DevnetPage() {
           }}
         >
           <div style={{ color: "#a98bff", fontWeight: 800, fontSize: 12 }}>
-            PASO 5
-          </div>
-          <h2 style={{ marginTop: 6 }}>Resultado</h2>
+             STEP 5 </div>
+          <h2 style={{ marginTop: 6 }}> Result </h2>
 
           {!resultReady ? (
             <p style={mutedTextStyle}>
-              El resultado aparecerá aquí cuando la ronda de prueba quede resuelta en Devnet.
-            </p>
+               The result will appear here once the test round has been resolved on Devnet. </p>
           ) : (
             <>
               {predictionReady ? (
@@ -3535,11 +3478,11 @@ export default function DevnetPage() {
                   {resultVoid
                     ? "— VOID —"
                     : userWon
-                      ? "✓ GANASTE"
-                      : "✕ PERDISTE"}
+                      ? "✓ CORRECT PREDICTION"
+                      : "✕ INCORRECT PREDICTION"}
                 </h3>
               ) : (
-                <h3>Ronda finalizada</h3>
+                <h3> Round completed </h3>
               )}
 
               <div
@@ -3558,9 +3501,8 @@ export default function DevnetPage() {
                   }}
                 >
                   <div style={{ color: "#8f879a", fontSize: 12 }}>
-                    RESULTADO OFICIAL
-                  </div>
-                  <strong>{resolvedOutcome}</strong>
+                     OFFICIAL RESULT </div>
+                  <strong>{resolvedOutcome === "SUBE" ? "UP" : resolvedOutcome === "BAJA" ? "DOWN" : resolvedOutcome}</strong>
                 </div>
 
                 <div
@@ -3571,8 +3513,7 @@ export default function DevnetPage() {
                   }}
                 >
                   <div style={{ color: "#8f879a", fontSize: 12 }}>
-                    PRECIO INICIAL
-                  </div>
+                     OPENING PRICE </div>
                   <strong>{openingPrice}</strong>
                 </div>
 
@@ -3584,8 +3525,7 @@ export default function DevnetPage() {
                   }}
                 >
                   <div style={{ color: "#8f879a", fontSize: 12 }}>
-                    PRECIO FINAL
-                  </div>
+                     CLOSING PRICE </div>
                   <strong>{closingPrice}</strong>
                 </div>
 
@@ -3599,9 +3539,8 @@ export default function DevnetPage() {
                       }}
                     >
                       <div style={{ color: "#8f879a", fontSize: 12 }}>
-                        TU PREDICCIÓN
-                      </div>
-                      <strong>{direction}</strong>
+                         YOUR PREDICTION </div>
+                      <strong>{direction === "SUBE" ? "UP" : direction === "BAJA" ? "DOWN" : direction}</strong>
                     </div>
 
                     <div
@@ -3612,8 +3551,7 @@ export default function DevnetPage() {
                       }}
                     >
                       <div style={{ color: "#8f879a", fontSize: 12 }}>
-                        PUNTOS FICTICIOS
-                      </div>
+                         TEST POINTS </div>
                       <strong>{points} PTS</strong>
                     </div>
                   </>
@@ -3636,16 +3574,14 @@ export default function DevnetPage() {
                       fontWeight: 700,
                     }}
                   >
-                    Ver RoundResult en Solana Explorer ↗
-                  </a>
+                     View RoundResult on Solana Explorer ↗ </a>
                 </div>
               )}
 
               {resultSignature && (
                 <div style={{ marginTop: 16 }}>
                   <p style={{ ...mutedTextStyle, margin: 0 }}>
-                    ✓ Resolución registrada en Solana Devnet.
-                  </p>
+                     ✓ Resolution registered on Solana Devnet. </p>
                   <a
                     href={explorerTransactionUrl(resultSignature)}
                     target="_blank"
@@ -3658,8 +3594,7 @@ export default function DevnetPage() {
                       fontWeight: 700,
                     }}
                   >
-                    Ver resolución en Solana Explorer ↗
-                  </a>
+                     View resolution on Solana Explorer ↗ </a>
                 </div>
               )}
 
@@ -3682,8 +3617,7 @@ export default function DevnetPage() {
                       letterSpacing: ".08em",
                     }}
                   >
-                    SIGUIENTE CICLO
-                  </div>
+                     NEXT ROUND </div>
 
                   <div
                     style={{
@@ -3692,7 +3626,7 @@ export default function DevnetPage() {
                       fontWeight: 900,
                     }}
                   >
-                    Nueva ronda en {nextRoundCountdown}…
+                     New round in {nextRoundCountdown}…
                   </div>
 
                   <div
@@ -3702,15 +3636,12 @@ export default function DevnetPage() {
                       fontSize: 13,
                     }}
                   >
-                    La wallet seguirá conectada.
-                  </div>
+                     Your wallet will remain connected. </div>
                 </div>
               )}
 
               <p style={{ ...mutedTextStyle, marginTop: 20, marginBottom: 0 }}>
-                Los PTS continúan siendo completamente ficticios. No se
-                transfieren tokens ni fondos reales.
-              </p>
+                 PTS are test points with no monetary value. No real tokens or funds are transferred. </p>
             </>
           )}
         </section>
@@ -3726,10 +3657,7 @@ export default function DevnetPage() {
               color: "#ffcf88",
             }}
           >
-            Tu wallet no tiene SOL Devnet disponible. Necesitas una pequeña
-            cantidad de SOL de prueba para firmar transacciones en esta demo.
-            El SOL Devnet no tiene valor real.
-          </div>
+             Your wallet has no Devnet SOL available. You need a small amount of test SOL for transaction fees in this demo. Devnet SOL has no monetary value. </div>
         )}
 
         {message && (
