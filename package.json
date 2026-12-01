@@ -22,7 +22,8 @@
     "@wallet-standard/ui-features": "^1.0.3",
     "next": "^15.3.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "rpc-websockets": "7.5.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

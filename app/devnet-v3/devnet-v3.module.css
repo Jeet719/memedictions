@@ -1,0 +1,248 @@
+.shell {
+  min-height: 100vh;
+  background: radial-gradient(
+    ellipse at top right,
+    #211635,
+    #0a0d16 55%
+  );
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  color-scheme: dark;
+}
+
+.shell * {
+  box-sizing: border-box;
+}
+
+.shell > div {
+  width: 100%;
+  max-width: 1080px;
+  margin: auto;
+  padding: 36px 22px;
+}
+
+.shell header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.shell header h1 {
+  font-size: clamp(26px, 5vw, 38px);
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.shell header span {
+  border: 1px solid #25634b;
+  background: #102c24;
+  color: #72e6b2;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shell section {
+  background: rgba(20, 24, 39, .95);
+  border: 1px solid #30364d;
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 24px;
+}
+
+.shell h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+
+.shell h3 {
+  margin: 18px 0 12px;
+}
+
+.shell p {
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+}
+
+.shell button,
+.shell select {
+  background: #262c40;
+  color: #f1f5f9;
+  border: 1px solid #424b65;
+  border-radius: 10px;
+  padding: 11px 17px;
+  font: inherit;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.shell button:hover:not(:disabled) {
+  background: #423768;
+  border-color: #9275ef;
+}
+
+.shell button:focus-visible,
+.shell select:focus-visible {
+  outline: 2px solid #b2a0ff;
+  outline-offset: 3px;
+}
+
+.shell button[aria-pressed="true"] {
+  background: #193e32;
+  border-color: #42c997;
+  color: #94f5cd;
+  font-weight: bold;
+}
+
+.shell button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.shell a {
+  color: #b5a3ff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.shell [class*="text-slate-400"],
+.shell [class*="text-slate-500"] {
+  color: #a6afc4;
+}
+
+.shell [class*="text-emerald-400"] {
+  color: #6ee7b7;
+}
+
+.shell [class*="text-amber-300"],
+.shell [class*="text-amber-400"] {
+  color: #fcd38b;
+}
+
+.shell [class*="text-red-400"] {
+  color: #fca5a5;
+}
+
+.shell [class*="grid-cols-"] {
+  display: grid;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.shell [class*="grid-cols-1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell [class*="grid-cols-2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shell [class*="grid-cols-3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shell [class*="bg-slate-950"]:not(button):not(select) {
+  background: #0d1220;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.shell [class*="font-mono"] {
+  font-family: monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.shell [class*="text-xl"],
+.shell [class*="text-2xl"],
+.shell [class*="text-3xl"] {
+  font-weight: 700;
+}
+
+.shell [class*="text-xl"] {
+  font-size: 22px;
+}
+
+.shell [class*="text-4xl"] {
+  font-size: 36px;
+}
+
+.shell [class*="flex-wrap"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shell [class*="justify-between"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shell [class*="border-slate-800"] {
+  border: 1px solid #30364d;
+}
+
+.shell [class*="mt-3"][class*="rounded-lg"] {
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.shell [class*="mt-5"],
+.shell [class*="mt-7"],
+.shell [class*="mt-8"] {
+  margin-top: 22px;
+}
+
+.shell [class*="overflow-hidden"][class*="flex"] {
+  display: flex;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.shell [class*="w-4/5"] {
+  width: 80%;
+  background: #126044;
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.shell [class*="w-1/5"] {
+  width: 20%;
+  background: #925b24;
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.shell footer {
+  color: #a6afc4;
+  text-align: center;
+  font-size: 13px;
+  padding: 15px;
+}
+
+@media (max-width: 640px) {
+  .shell > div {
+    padding: 18px 12px;
+  }
+
+  .shell section {
+    padding: 18px;
+  }
+
+  .shell [class*="grid-cols-3"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell button,
+  .shell select {
+    min-width: 0;
+    padding: 10px;
+  }
+}
