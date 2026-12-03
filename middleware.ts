@@ -6,6 +6,10 @@ import {
 const READ_ROUTES = new Set([
   "/api/devnet-v3/status",
   "/api/devnet-v3/balances",
+  "/api/devnet-v3/prices",
+  "/api/devnet-v3/prices-onchain",
+  "/api/devnet-v3/rounds",
+  "/api/devnet-v3/history",
 ]);
 
 const PREPARATION_ROUTE =

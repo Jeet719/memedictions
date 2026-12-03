@@ -210,7 +210,26 @@ function formatBalance(balance: Balance): string {
     : whole.toString();
 }
 
-export default function WalletPanel() {
+export type WalletSnapshot = {
+  address: string;
+  kind: WalletKind;
+  loading: boolean;
+  verified: boolean;
+  checkedAt: string | null;
+  amounts: {
+    SOL: string;
+    USDC: string;
+    USDT: string;
+  } | null;
+};
+
+type WalletPanelProps = {
+  onSnapshot?: (snapshot: WalletSnapshot) => void;
+};
+
+export default function WalletPanel({
+  onSnapshot,
+}: WalletPanelProps) {
 
   const [kind, setKind] =
     useState<WalletKind>("Phantom");
@@ -294,11 +313,75 @@ export default function WalletPanel() {
       sequence.current++;
 
       pending.current?.abort();
+      pending.current = null;
 
       session.current = null;
     };
 
   }, []);
+
+  useEffect(() => {
+
+    if (!onSnapshot) return;
+
+    const active = session.current;
+
+    const connected =
+      !!address &&
+      active !== null &&
+      active.address === address &&
+      active.provider.address() === address;
+
+    const checkedAtMs =
+      balances ? Date.parse(balances.checkedAt) : NaN;
+
+    const observationAge =
+      Date.now() - checkedAtMs;
+
+    const verified =
+      connected &&
+      balances !== null &&
+      balances.address === address &&
+      Number.isFinite(observationAge) &&
+      observationAge >= 0 &&
+      observationAge <= 30000;
+
+    const amounts =
+      verified && balances
+        ? {
+            SOL: formatBalance(
+              balances.balances.SOL
+            ),
+            USDC: formatBalance(
+              balances.balances.USDC
+            ),
+            USDT: formatBalance(
+              balances.balances.USDT
+            ),
+          }
+        : null;
+
+    onSnapshot({
+      address: connected ? address : "",
+      kind,
+      // Snapshot loading means no verified observation
+      // is available, not merely that a refresh is running.
+      loading: connected && loading && !verified,
+      verified,
+      checkedAt:
+        verified && balances
+          ? balances.checkedAt
+          : null,
+      amounts,
+    });
+
+  }, [
+    address,
+    kind,
+    loading,
+    balances,
+    onSnapshot,
+  ]);
 
   async function refreshBalances() {
 
@@ -319,24 +402,36 @@ export default function WalletPanel() {
       return;
     }
 
+    if (!mounted.current || pending.current) {
+      return;
+    }
+
     const currentEpoch = epoch.current;
     const requestId = ++sequence.current;
-
-    pending.current?.abort();
 
     const controller = new AbortController();
 
     pending.current = controller;
 
+    const requestTimeout = window.setTimeout(
+      () => controller.abort(),
+      25000
+    );
+
+    // Keep the previous observation during a refresh.
+    // Session invalidation and failed requests still clear it.
     setLoading(true);
-    setBalances(null);
     setError("");
 
-    const current = () =>
+    const ownsRequest = () =>
       mounted.current &&
       epoch.current === currentEpoch &&
       sequence.current === requestId &&
       session.current === active &&
+      pending.current === controller;
+
+    const current = () =>
+      ownsRequest() &&
       active.provider.address() === active.address &&
       !controller.signal.aborted;
 
@@ -391,20 +486,101 @@ export default function WalletPanel() {
 
     } catch {
 
-      if (current()) {
+      if (ownsRequest()) {
+        setBalances(null);
+
         setError(
-          "Unable to retrieve verified Devnet balances."
+          controller.signal.aborted
+            ? "Balance request timed out. Retrying automatically."
+            : "Unable to retrieve verified Devnet balances."
         );
+
       }
 
     } finally {
 
-      if (current()) {
+      window.clearTimeout(requestTimeout);
+
+      const owned = ownsRequest();
+
+      if (pending.current === controller) {
+        pending.current = null;
+      }
+
+      if (owned) {
         setLoading(false);
       }
 
     }
   }
+
+  // Read-only automatic balance refresh.
+  const BALANCE_AUTO_REFRESH_MS = 15000;
+
+  const refreshCallback = useRef(refreshBalances);
+
+  useEffect(() => {
+
+    refreshCallback.current = refreshBalances;
+
+  });
+
+  useEffect(() => {
+
+    let stopped = false;
+
+    function refreshAutomatically() {
+
+      if (
+        stopped ||
+        !mounted.current ||
+        document.visibilityState !== "visible" ||
+        operation.current ||
+        pending.current
+      ) {
+        return;
+      }
+
+      if (!session.current) return;
+
+      void refreshCallback.current();
+
+    }
+
+    const timer = window.setInterval(
+      refreshAutomatically,
+      BALANCE_AUTO_REFRESH_MS
+    );
+
+    function handleVisibility() {
+
+      if (
+        document.visibilityState === "visible"
+      ) {
+        refreshAutomatically();
+      }
+
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibility
+    );
+
+    return () => {
+
+      stopped = true;
+
+      window.clearInterval(timer);
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibility
+      );
+
+    };
+
+  }, []);
 
   async function connectWallet() {
 
@@ -591,8 +767,29 @@ export default function WalletPanel() {
                 className="rounded-xl bg-slate-950 p-4"
               >
 
-                <p className="text-sm text-slate-400">
-                  {config.assets[asset].symbol}
+                <p
+                  className="text-sm text-slate-400"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
+                >
+                  <img
+                    src={`/tokens/${asset.toLowerCase()}.png`}
+                    alt=""
+                    width={30}
+                    height={30}
+                    style={{
+                      width: "30px",
+                      height: "30px",
+                      objectFit: "contain",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>
+                    {asset === "USDT" ? "USDT" : config.assets[asset].symbol}
+                  </span>
                 </p>
 
                 <p className="mt-2 break-all text-xl font-bold">
@@ -615,7 +812,7 @@ export default function WalletPanel() {
 
           <p className="mt-3 text-xs text-slate-500">
             Total Devnet balances. May include frozen tokens.
-            Not a spendable-balance guarantee.
+            Not a spendable-balance guarantee. USDT is an experimental Devnet token, not issued by Tether.
           </p>
 
           {balances && (

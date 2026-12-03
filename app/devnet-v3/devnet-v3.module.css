@@ -246,3 +246,863 @@
     padding: 10px;
   }
 }
+
+
+/* RC5.9 original brand identity */
+
+.shell .brandHeader {
+  padding: 6px 0 10px;
+  margin-bottom: 20px;
+}
+
+.brandIdentity {
+  display: flex;
+  flex-direction: column;
+}
+
+.brandIdentity strong {
+  font-size: 23px;
+  letter-spacing: -.6px;
+  color: #f3edff;
+}
+
+.brandIdentity small {
+  color: #b8accb;
+  font-size: 12px;
+}
+
+.shell .brandHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  min-height: 420px;
+  padding: clamp(24px, 5vw, 54px);
+  border: 1px solid #56396f;
+  background:
+    radial-gradient(
+      ellipse at 90% 25%,
+      #44215d 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      120deg,
+      #1b102f,
+      #0a101b 75%
+    );
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.heroEyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #77ebc4;
+  margin-bottom: 18px;
+}
+
+.shell .brandHero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -2px;
+  background: linear-gradient(
+    100deg,
+    #a378ff,
+    #6fd5ed,
+    #51edc4
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shell .brandHero h2 {
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.16;
+  max-width: 480px;
+}
+
+.shell .heroContent p {
+  color: #c5b9d4;
+  max-width: 470px;
+  font-size: 15px;
+}
+
+.brandArtwork {
+  min-height: 320px;
+  background-image:
+    url("/memedictions-logo.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter:
+    drop-shadow(
+      0 0 24px rgba(119, 70, 255, .24)
+    );
+}
+
+.heroTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 20px 0;
+}
+
+.heroTags span {
+  color: #b9a7e8;
+  background: #211833;
+  border: 1px solid #50366e;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
+.shell .heroButton {
+  display: inline-block;
+  padding: 12px 23px;
+  border-radius: 10px;
+  background: linear-gradient(
+    100deg,
+    #8955ff,
+    #21c9bd
+  );
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.shell .heroButton:hover {
+  filter: brightness(1.12);
+}
+
+.shell .heroButton:focus-visible {
+  outline: 2px solid #cbb7ff;
+  outline-offset: 4px;
+}
+
+.shell .heroContent .heroNotice {
+  margin-top: 14px;
+  color: #a99abf;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .shell .brandHero {
+    grid-template-columns: 1fr;
+    padding: 25px;
+  }
+
+  .brandArtwork {
+    min-height: 220px;
+  }
+
+  .shell .brandHero h1 {
+    font-size: clamp(32px, 9vw, 52px);
+  }
+}
+
+
+/* RC5.9-D cinematic hero */
+
+.shell .brandHero {
+  min-height: 510px;
+  display: block;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(8, 8, 19, .97) 0%,
+      rgba(8, 8, 19, .88) 27%,
+      rgba(8, 8, 19, .38) 52%,
+      rgba(8, 8, 19, .02) 100%
+    ),
+    url("/memedictions-hero.png");
+
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid #624084;
+}
+
+.shell .heroContent {
+  max-width: 48%;
+  padding: 22px 0;
+}
+
+.shell .brandHero h1 {
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+.shell .brandHero h2 {
+  font-weight: 850;
+  text-shadow: 0 2px 14px #000;
+}
+
+.shell .brandArtwork {
+  display: none;
+}
+
+.shell .heroButton {
+  box-shadow:
+    0 0 24px rgba(87, 84, 255, .25);
+}
+
+@media (max-width: 760px) {
+
+  .shell .brandHero {
+    display: block;
+    min-height: 0;
+    padding: 22px;
+    background-color: #100d20;
+    background-image:
+      url("/memedictions-hero.png");
+    background-size: 100% auto;
+    background-position: center top;
+    background-repeat: no-repeat;
+  }
+
+  .shell .heroContent {
+    max-width: 100%;
+    padding: 0;
+    margin-top: clamp(140px, 52vw, 370px);
+  }
+
+  .shell .brandHero h1 {
+    font-size: clamp(30px, 9vw, 48px);
+  }
+}
+
+
+/* RC5.10-A approved interface */
+
+.shell > div {
+  max-width: 1320px;
+}
+
+.shell .brandHeader {
+  background: #0b0c16;
+  border: 1px solid #342549;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 25px;
+  margin-bottom: 0;
+}
+
+.brandIdentity {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,#9850ff,#00c8ff,#00edaa
+  );
+  color: #080d18;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.shell .brandHero {
+  min-height: 500px;
+  border-radius: 0;
+  margin-bottom: 0;
+  background-position: right center;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(5,6,14,.98) 0%,
+      rgba(5,6,14,.90) 26%,
+      rgba(5,6,14,.38) 48%,
+      rgba(5,6,14,.02) 78%
+    ),
+    url("/memedictions-hero.png");
+}
+
+.shell .heroContent {
+  max-width: 55%;
+  overflow: visible;
+}
+
+.shell .brandHero .wordmark {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  padding: 0 .10em .08em 0;
+  margin: 0 0 14px;
+  font-size: clamp(32px,4.7vw,72px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  overflow: visible;
+  filter: none;
+  text-shadow: none;
+  background: linear-gradient(
+    90deg,
+    #c6a0ff 0%,
+    #9864ff 25%,
+    #238dff 48%,
+    #00d7dd 75%,
+    #00efa3 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.shell .heroActions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 17px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.shell .heroActions .heroButton {
+  color: #07131a;
+  background: linear-gradient(
+    100deg,#a56bff,#00bfff,#00efa3
+  );
+}
+
+.shell .secondaryAction {
+  color: #f4f4ff;
+  border: 1px solid #3d445b;
+  background: rgba(9,13,24,.88);
+}
+
+.shell .secondaryAction:hover {
+  border-color: #00d9c0;
+}
+
+.shell .flowPanel {
+  padding: 20px;
+  margin-bottom: 26px;
+  border: 1px solid #39284f;
+  border-radius: 0 0 20px 20px;
+  background: #0a0d17;
+}
+
+.flowSteps {
+  display: grid;
+  grid-template-columns: repeat(
+    5,minmax(0,1fr)
+  );
+  gap: 10px;
+}
+
+.flowStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  padding: 11px 5px;
+  text-align: center;
+  border: 1px solid #34394d;
+  border-radius: 13px;
+  background: #101420;
+}
+
+.flowStep small {
+  color: #bb94ff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.flowStep:nth-child(even) small {
+  color: #00e8a3;
+}
+
+.flowStep strong {
+  font-size: 12px;
+  color: #f4f3ff;
+}
+
+.flowMetrics {
+  display: grid;
+  grid-template-columns: repeat(
+    4,minmax(0,1fr)
+  );
+  gap: 10px;
+  margin: 24px 0;
+}
+
+.flowMetrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: #101420;
+  border: 1px solid #34394d;
+  border-radius: 13px;
+}
+
+.flowMetrics small {
+  color: #aaa5b9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+
+.flowMetrics strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.progressHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #b9b5c9;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.flowProgress {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #202438;
+}
+
+.flowProgress::-webkit-progress-bar {
+  background: #202438;
+  border-radius: 10px;
+}
+
+.flowProgress::-webkit-progress-value {
+  background: linear-gradient(
+    90deg,#9864ff,#00e8a3
+  );
+  border-radius: 10px;
+}
+
+.flowProgress::-moz-progress-bar {
+  background: #00e8a3;
+}
+
+.shell .flowNotice {
+  color: #a9a1ba;
+  font-size: 11px;
+}
+
+.walletAnchor {
+  scroll-margin-top: 24px;
+}
+
+@media (max-width: 1000px) {
+  .shell .brandHero .wordmark {
+    font-size: clamp(30px,4.5vw,60px);
+  }
+}
+
+@media (max-width: 760px) {
+
+  .shell .brandHeader {
+    padding: 14px;
+  }
+
+  .brandIdentity strong {
+    font-size: 19px;
+  }
+
+  .shell .brandHero {
+    min-height: 0;
+    background-color: #0a0d17;
+    background-image:
+      url("/memedictions-hero.png");
+    background-size: 100% auto;
+    background-position: center top;
+  }
+
+  .shell .heroContent {
+    max-width: 100%;
+    margin-top: clamp(135px,52vw,370px);
+  }
+
+  .shell .brandHero .wordmark {
+    font-size: clamp(27px,8vw,48px);
+  }
+
+  .flowSteps {
+    grid-template-columns: repeat(
+      2,minmax(0,1fr)
+    );
+  }
+
+  .flowStep:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .flowMetrics {
+    grid-template-columns: repeat(
+      2,minmax(0,1fr)
+    );
+  }
+}
+
+@media (max-width: 360px) {
+  .shell .brandHero .wordmark {
+    font-size: 25px;
+  }
+
+  .flowMetrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* RC5.10-B2 functional flow */
+
+.flowStep[data-complete="true"] {
+  border-color: #00dba4;
+  background: linear-gradient(
+    145deg,
+    #103a30,
+    #101b22
+  );
+  box-shadow:
+    0 0 18px rgba(0,219,164,.12);
+}
+
+.flowStep[data-complete="true"] small,
+.flowStep[data-complete="true"] .stepState {
+  color: #61f3bd;
+}
+
+.stepState {
+  margin-top: 5px;
+  color: #aaa5ba;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.flowMetrics strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.flowProgress {
+  display: block;
+}
+
+
+/* RC5.10-B3-R1 market selector */
+
+.shell .heroContent {
+  min-width: 0;
+  container-type: inline-size;
+  overflow: visible;
+}
+
+.shell .brandHero .wordmark {
+  display: block;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(24px, 12cqw, 72px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  padding: 0 .12em .12em 0;
+  white-space: normal;
+  overflow: visible;
+  filter: none;
+  text-shadow: none;
+
+  background: linear-gradient(
+    90deg,
+    #c6a0ff,
+    #9864ff 25%,
+    #238dff 50%,
+    #00d7dd 75%,
+    #00efa3
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shell .marketSelector {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+
+.shell .marketOption {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  padding: 17px;
+  background: #101522;
+  border: 1px solid #3d4058;
+  border-radius: 14px;
+}
+
+.shell .marketOption[aria-pressed="true"] {
+  background: #142c2d;
+  border-color: #00dba4;
+}
+
+.marketSymbol {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #32264b;
+  color: #cbb4ff;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.marketOption:first-child .marketSymbol {
+  background: #493c22;
+  color: #f0cd75;
+}
+
+.marketOption strong,
+.marketOption small {
+  display: block;
+}
+
+.marketOption small {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #aab5c9;
+}
+
+.shell .marketNotice {
+  font-size: 13px;
+  color: #fcd38b;
+}
+
+@media (max-width: 760px) {
+
+  .shell .heroContent {
+    max-width: 100%;
+  }
+
+  .shell .brandHero .wordmark {
+    font-size: clamp(24px, 12cqw, 60px);
+  }
+
+  .shell .marketSelector {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* RC5.10-C2-R1 token icons */
+
+.tokenLogo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.tokenLogo img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.currencyIdentity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.currencyIdentity img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.testTokenNotice {
+  display: block;
+  color: #fcd38b;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+@media (max-width: 760px) {
+  .currencyIdentity {
+    justify-content: flex-start;
+  }
+}
+
+
+/* RC5.10-C3 market chart */
+
+.chartPanel {
+  margin: 24px 0;
+  padding: 20px;
+  background: #0b0f1a;
+  border: 1px solid #32394d;
+  border-radius: 16px;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chartHeader small {
+  display: block;
+  color: #a9b3ca;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.chartHeader strong {
+  display: block;
+  color: #eff3ff;
+  font-size: 32px;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.oracleBadge {
+  color: #fcd38b;
+  background: #302719;
+  border: 1px solid #67502d;
+  border-radius: 30px;
+  padding: 7px 13px;
+  font-size: 11px;
+}
+
+.chartCanvas {
+  position: relative;
+  min-height: 240px;
+  margin: 20px 0;
+  background: #080c15;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chartCanvas svg {
+  display: block;
+  width: 100%;
+  min-height: 240px;
+}
+
+.chartEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  gap: 10px;
+}
+
+.chartEmpty strong {
+  color: #e7e9f5;
+  font-size: 16px;
+}
+
+.chartEmpty small {
+  color: #a2adc5;
+  font-size: 12px;
+}
+
+.chartMetrics {
+  display: grid;
+  grid-template-columns:
+    repeat(4,minmax(0,1fr));
+  gap: 10px;
+}
+
+.chartMetrics > div {
+  padding: 13px;
+  border: 1px solid #30364b;
+  border-radius: 10px;
+  background: #111726;
+  min-width: 0;
+}
+
+.chartMetrics small,
+.chartMetrics strong {
+  display: block;
+}
+
+.chartMetrics small {
+  color: #a5adc3;
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+.chartMetrics strong {
+  margin-top: 5px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.shell .chartNotice {
+  font-size: 11px;
+  color: #aab2c9;
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+
+  .chartPanel {
+    padding: 12px;
+  }
+
+  .chartMetrics {
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+}

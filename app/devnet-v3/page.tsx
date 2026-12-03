@@ -1,8 +1,18 @@
 "use client";
 
+import RoundTimer from "./round-timer";
+import {
+  useRoundDiscovery,
+} from "./use-round-discovery";
+
 import { useEffect, useState } from "react";
-import WalletPanel from "./wallet-panel";
+import WalletPanel, {
+  type WalletSnapshot,
+} from "./wallet-panel";
 import styles from "./devnet-v3.module.css";
+import MarketChart from "./market-chart";
+import PredictionForm from "./prediction-form";
+import MyPredictions from "./my-predictions";
 
 import {
   MEMEDICTIONS_DEVNET as config,
@@ -46,6 +56,14 @@ export default function DevnetV3Page() {
 
   const [asset, setAsset] =
     useState<MonetaryAsset>("SOL");
+
+  const [market, setMarket] =
+    useState<"DOGE/USD" | "SOL/USD">("DOGE/USD");
+
+  const roundView = useRoundDiscovery(market);
+
+  const [walletSnapshot, setWalletSnapshot] =
+    useState<WalletSnapshot | null>(null);
 
   const [status, setStatus] =
     useState<DevnetStatus | null>(null);
@@ -142,6 +160,25 @@ export default function DevnetV3Page() {
 
   const selected = config.assets[asset];
 
+  const walletVerified =
+    walletSnapshot?.verified === true &&
+    !!walletSnapshot.address &&
+    walletSnapshot.amounts !== null;
+
+  const completedSteps =
+    walletVerified ? 1 : 0;
+
+  const progressPercent =
+    completedSteps * 20;
+
+  const selectedWalletBalance =
+    walletVerified && walletSnapshot?.amounts
+      ? walletSnapshot.amounts[asset] +
+        " " + selected.symbol
+      : walletSnapshot?.loading
+        ? "Checking..."
+        : "Not available";
+
   const ready =
     status?.infrastructureAvailable === true;
 
@@ -157,160 +194,252 @@ export default function DevnetV3Page() {
 
   return (
 
-    <main className={styles.shell}>
+    <main
+      className={styles.shell}
+      data-ui-release="rc510-b3-r1"
+    >
 
       <div className="mx-auto max-w-5xl px-5 py-10">
 
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <header className={styles.brandHeader}>
+          <div className={styles.brandIdentity}>
+            <div className={styles.brandMark}
+              aria-hidden="true">M</div>
+            <strong>Memedictions</strong>
+          </div>
+          <span>SOLANA DEVNET V3</span>
+        </header>
 
-          <div>
+        <section className={styles.brandHero}>
+          <div className={styles.heroContent}>
+            <div className={styles.heroEyebrow}>
+              BUILT ON SOLANA
+            </div>
 
-            <h1 className="text-3xl font-bold tracking-tight">
-              MEMEDICTIONS
+            <h1
+              className={styles.wordmark}
+              data-wordmark="complete"
+            >
+              Memedictions
             </h1>
 
-            <p className="mt-2 text-sm text-slate-400">
-              On-chain prediction markets
+            <h2>
+              From meme culture to
+              verifiable prediction markets.
+            </h2>
+
+            <p>
+              Explore the next generation of
+              on-chain prediction markets.
+              Connect your wallet and inspect
+              our Solana Devnet infrastructure.
             </p>
+
+            <div className={styles.heroTags}>
+              <span>NON-CUSTODIAL DESIGN</span>
+              <span>PYTH INTEGRATION</span>
+              <span>DEVNET PREVIEW</span>
+            </div>
+
+            <div className={styles.heroActions}>
+              <a href="#wallet-connect"
+                className={styles.heroButton}>
+                Start testing →
+              </a>
+
+              <a
+                href="https://faucet.solana.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryAction}>
+                Get Devnet SOL ↗
+              </a>
+
+              <a
+                href="https://github.com/Jeet719/memedictions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryAction}>
+                View GitHub
+              </a>
+            </div>
+
+            <p className={styles.heroNotice}>
+              Read-only preview.
+              Monetary operations are disabled.
+            </p>
+          </div>
+        </section>
+
+        <section
+          className={styles.flowPanel}
+          aria-label="Prediction test flow">
+
+          <div className={styles.flowSteps}>
+
+            {[
+              ["01", "CONNECT"],
+              ["02", "CREATE"],
+              ["03", "PREDICT"],
+              ["04", "WAIT & RESOLVE"],
+              ["05", "RESULT & VERIFY"],
+            ].map(([number, name]) => (
+              <div key={number}
+                className={styles.flowStep}
+                data-complete={
+                  number === "01" && walletVerified
+                    ? "true"
+                    : "false"
+                }>
+                <small>{number}</small>
+                <strong>{name}</strong>
+                <span className={styles.stepState}>
+                  {number === "01"
+                    ? walletVerified
+                      ? "Verified"
+                      : walletSnapshot?.loading
+                        ? "Checking"
+                        : "Connect wallet"
+                    : "Pending"}
+                </span>
+              </div>
+            ))}
 
           </div>
 
-          <span className="rounded-full border border-emerald-700 bg-emerald-950 px-4 py-2 text-xs font-semibold text-emerald-300">
-            SOLANA DEVNET V3
-          </span>
+          <div className={styles.flowMetrics}>
 
-        </header>
+            <div>
+              <small>NETWORK</small>
+              <strong>Solana Devnet</strong>
+            </div>
 
-        <WalletPanel />
+            <div>
+              <small>PROGRESS</small>
+              <strong>
+                {completedSteps}/5 steps
+              </strong>
+            </div>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <div>
+              <small>MARKET</small>
+              <strong>{market}</strong>
+            </div>
+
+            <div>
+              <small>WALLET BALANCE</small>
+              <strong aria-live="polite">
+                {selectedWalletBalance}
+              </strong>
+            </div>
+
+          </div>
+
+          <div className={styles.progressHeading}>
+            <strong>TEST FLOW PROGRESS</strong>
+            <span>{progressPercent}%</span>
+          </div>
+
+          <progress
+            className={styles.flowProgress}
+            value={completedSteps}
+            max={5}
+            aria-label="Completed prediction steps"
+          />
+
+          <p className={styles.flowNotice}>
+            {walletVerified
+              ? "Wallet and Devnet balances verified. "
+              : "Connect a wallet to verify Devnet balances. "}
+            Live round creation and monetary
+            operations remain disabled.
+            Displayed balances are not a
+            spendable-balance guarantee.
+          </p>
+
+        </section>
+
+        <div id="wallet-connect"
+          className={styles.walletAnchor}>
+          <WalletPanel
+            onSnapshot={setWalletSnapshot}
+          />
+        </div>
+
+        <section id="prediction-market" className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
           <p className="text-sm text-slate-400">
             Prediction market
           </p>
 
+          <div
+            className={styles.marketSelector}
+            aria-label="Select prediction market"
+          >
+            {(["DOGE/USD", "SOL/USD"] as const).map(item => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={market === item}
+                onClick={() => setMarket(item)}
+                className={styles.marketOption}
+              >
+                <span className={styles.tokenLogo}>
+                  <img
+                    src={
+                      item === "DOGE/USD"
+                        ? "/tokens/doge.png"
+                        : "/tokens/sol.png"
+                    }
+                    alt=""
+                    width={42}
+                    height={42}
+                  />
+                </span>
+
+                <span>
+                  <strong>{item}</strong>
+                  <small>
+                    {item === "DOGE/USD"
+                      ? "Dogecoin"
+                      : "Solana"}
+                  </small>
+                </span>
+              </button>
+            ))}
+          </div>
+
           <h2 className="mt-2 text-4xl font-bold">
-            DOGE/USD
+            {market}
           </h2>
 
+          <p className={styles.marketNotice}>
+            {market === "SOL/USD"
+              ? "SOL/USD preview. Live oracle integration and round validation pending."
+              : "DOGE/USD preview. Live oracle validation pending."}
+          </p>
+
           <p className="mt-3 text-sm text-amber-300">
-            Live price and round initialization pending.
+            Read-only price feed. Round initialization pending.
           </p>
 
-          <div className="mt-8">
+          <RoundTimer
+            key={`timer-${market}`}
+            market={market}
+            view={roundView}
+          />
+          <MarketChart key={`chart-${market}`} market={market} />
 
-            <h3 className="mb-3 text-sm font-semibold">
-              Select currency
-            </h3>
-
-            <div className="grid grid-cols-3 gap-2">
-
-              {assets.map((item) => (
-
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={asset === item}
-                  onClick={() => setAsset(item)}
-                  className={
-                    "rounded-xl border px-3 py-3 text-sm font-semibold transition " +
-                    (asset === item
-                      ? "border-emerald-500 bg-emerald-950 text-emerald-300"
-                      : "border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-500")
-                  }
-                >
-                  {config.assets[item].symbol}
-                </button>
-
-              ))}
-
-            </div>
-
-          </div>
-
-          <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950 p-4">
-
-            <p className="text-xs uppercase tracking-wide text-slate-400">
-              Selected currency
-            </p>
-
-            <p className="mt-2 text-2xl font-bold">
-              {selected.symbol}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              {asset === "SOL"
-                ? "Native SOL on Solana Devnet"
-                : asset === "USDC"
-                  ? "Circle USDC on Solana Devnet"
-                  : "Experimental test token. Not issued by Tether."}
-            </p>
-
-            {selected.mint && (
-
-              <p className="mt-3 break-all font-mono text-xs text-slate-500">
-                Mint: {selected.mint}
-              </p>
-
-            )}
-
-          </div>
-
-          <div className="mt-8">
-
-            <div className="mb-3 flex justify-between text-sm">
-
-              <span>Round policy</span>
-
-              <span className="text-slate-400">
-                300 seconds
-              </span>
-
-            </div>
-
-            <div className="flex overflow-hidden rounded-lg text-xs font-semibold">
-
-              <div className="w-4/5 bg-emerald-800 p-3 text-center">
-                240s · Predictions
-              </div>
-
-              <div className="w-1/5 bg-amber-800 p-3 text-center">
-                60s · Lock
-              </div>
-
-            </div>
-
-            <p className="mt-2 text-xs text-slate-500">
-              Configured policy, not an active round.
-            </p>
-
-          </div>
-
-          <div className="mt-7 grid grid-cols-2 gap-3">
-
-            <button
-              type="button"
-              disabled
-              className="cursor-not-allowed rounded-xl border border-emerald-900 bg-emerald-950 p-4 font-semibold text-emerald-700"
-            >
-              UP
-            </button>
-
-            <button
-              type="button"
-              disabled
-              className="cursor-not-allowed rounded-xl border border-red-900 bg-red-950 p-4 font-semibold text-red-700"
-            >
-              DOWN
-            </button>
-
-          </div>
-
-          <p className="mt-4 text-center text-sm text-amber-300">
-            Monetary operations disabled until live oracle validation.
-          </p>
+          <PredictionForm
+            key={`prediction-${market}`}
+            market={market}
+            wallet={walletSnapshot}
+            roundView={roundView}
+          />
 
         </section>
+
+        <MyPredictions wallet={walletSnapshot} />
 
         <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
