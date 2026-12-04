@@ -125,6 +125,11 @@ async function main(){
   let merkleMarketsPassed=0;
   let merkleNegativeTestsPassed=0;
 
+  let firstTransactionSimulationsPassed=0;
+  let persistentAccountChecksPassed=0;
+
+
+
 
 
 
@@ -827,6 +832,196 @@ async function main(){
         market+"_WORMHOLE_INSTRUCTIONS="+wormholeInstructions
       );
 
+
+      stage="DEVNET_FIRST_TRANSACTION_SIMULATION";
+
+      assert.equal(
+        verification.allIncludedSignaturesValid,
+        true
+      );
+
+      assert.equal(
+        merkle.merkleInclusionVerified,
+        true
+      );
+
+      assert.equal(
+        await c.getGenesisHash(),
+        GENESIS
+      );
+
+      const first=transactions[0];
+
+      const firstTx=first.tx;
+
+      assert(firstTx instanceof
+        w.VersionedTransaction);
+
+      assert(firstTx.signatures.every(
+        signature=>signature.every(
+          byte=>byte===0
+        )
+      ),"UNEXPECTED_SIGNATURE");
+
+      const trackedAddresses=firstTx.message
+        .staticAccountKeys.filter(
+          (address,index)=>
+            index!==0 &&
+            firstTx.message.isAccountWritable(index)
+        );
+
+      assert(trackedAddresses.length>0);
+
+      assert(trackedAddresses.length<=16);
+
+      const before=
+        await c.getMultipleAccountsInfoAndContext(
+          trackedAddresses,
+          {commitment:"finalized"}
+        );
+
+      const newAddresses=trackedAddresses.filter(
+        (address,index)=>before.value[index]===null
+      );
+
+      assert(newAddresses.length>0,
+        "NO_NEW_ACCOUNT_CANDIDATES");
+
+      console.log(
+        market+"_SIMULATION_NEW_ACCOUNTS="+
+        newAddresses.length
+      );
+
+      const rawTx=firstTx.serialize();
+
+      assert(rawTx.length<=1232);
+
+      const simulation=
+        await c.simulateTransaction(firstTx,{
+          sigVerify:false,
+          replaceRecentBlockhash:true,
+          commitment:"finalized",
+          minContextSlot:before.context.slot,
+          accounts:{
+            encoding:"base64",
+            addresses:newAddresses.map(
+              address=>address.toBase58()
+            )
+          }
+        });
+
+      const result=simulation.value;
+
+      console.log(
+        market+"_SIMULATION_CONTEXT_SLOT="+
+        simulation.context.slot
+      );
+
+      console.log(
+        market+"_SIMULATION_ERROR="+
+        JSON.stringify(result.err)
+      );
+
+      console.log(
+        market+"_SIMULATION_COMPUTE_UNITS="+
+        String(result.unitsConsumed??"UNAVAILABLE")
+      );
+
+      const logs=Array.isArray(result.logs)
+        ?result.logs
+        :[];
+
+      // Log only known diagnostic categories.
+      // Do not log account data or raw transactions.
+
+      const filteredLogs=logs.filter(line=>
+        /^(Program [1-9A-HJ-NP-Za-km-z]+ (invoke|success|failed|consumed)|Program log: Instruction:|Program log: AnchorError)/.test(line)
+      );
+
+      for(const line of filteredLogs.slice(0,60)){
+
+        console.log(
+          market+"_SIMULATION_LOG="+
+          line.slice(0,500)
+        );
+      }
+
+      const after=
+        await c.getMultipleAccountsInfoAndContext(
+          newAddresses,{
+            commitment:"finalized",
+            minContextSlot:simulation.context.slot
+          }
+        );
+
+      assert(
+        after.value.every(account=>account===null),
+        "UNEXPECTED_PERSISTENT_ACCOUNT"
+      );
+
+      persistentAccountChecksPassed++;
+
+      console.log(
+        market+"_NO_PERSISTENT_ACCOUNTS=PASS"
+      );
+
+      assert.equal(
+        result.err,null,
+        "FIRST_TRANSACTION_SIMULATION_REJECTED"
+      );
+
+      const wormholeId=
+        receiver.wormhole.programId.toBase58();
+
+      assert(
+        logs.includes(
+          "Program "+wormholeId+" success"
+        ),
+        "WORMHOLE_SUCCESS_NOT_OBSERVED"
+      );
+
+      const verifyInstructionObserved=
+        logs.some(line=>
+          /Instruction: VerifyEncodedVaaV1/i.test(line)
+        );
+
+      console.log(
+        market+"_VERIFY_ENCODED_VAA_OBSERVED="+
+        (verifyInstructionObserved?"YES":"NO")
+      );
+
+      assert(Array.isArray(result.accounts));
+
+      assert.equal(
+        result.accounts.length,
+        newAddresses.length
+      );
+
+      let simulatedWormholeAccounts=0;
+
+      for(const account of result.accounts){
+
+        if(!account) continue;
+
+        if(account.owner===wormholeId){
+          simulatedWormholeAccounts++;
+        }
+      }
+
+      assert(simulatedWormholeAccounts>0,
+        "SIMULATED_WORMHOLE_ACCOUNT_MISSING");
+
+      console.log(
+        market+"_SIMULATED_WORMHOLE_ACCOUNTS="+
+        simulatedWormholeAccounts
+      );
+
+      firstTransactionSimulationsPassed++;
+
+      console.log(
+        market+"_FIRST_TRANSACTION_SIMULATION=PASS"
+      );
+
       console.log(market+"_FULL_BUILD=PASS");
 
       passed++;
@@ -913,6 +1108,28 @@ async function main(){
 
 
   console.log("EFFECTIVE_ONCHAIN_QUORUM_VERIFIED=NO");
+
+
+
+  console.log(
+    "FIRST_TRANSACTION_SIMULATIONS="+
+    firstTransactionSimulationsPassed+"/2"
+  );
+
+  console.log(
+    "NO_PERSISTENT_ACCOUNT_CHECKS="+
+    persistentAccountChecksPassed+"/2"
+  );
+
+  console.log(
+    "FIRST_TRANSACTION_RPC_SIMULATION="+(
+      firstTransactionSimulationsPassed===2 &&
+      persistentAccountChecksPassed===2
+      ?"PASS":"REVIEW_REQUIRED"
+    )
+  );
+
+  console.log("SECOND_TRANSACTION_SIMULATED=NO");
 
   console.log("FULL_VERIFICATION_EXECUTED=NO");
 
