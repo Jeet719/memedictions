@@ -128,6 +128,13 @@ async function main(){
   let firstTransactionSimulationsPassed=0;
   let persistentAccountChecksPassed=0;
 
+  let combinedSizePassed=0;
+  let combinedSimulationsPassed=0;
+  let fullPriceAccountsValidated=0;
+  let combinedNonPersistencePassed=0;
+
+
+
 
 
 
@@ -1022,6 +1029,394 @@ async function main(){
         market+"_FIRST_TRANSACTION_SIMULATION=PASS"
       );
 
+
+      stage="COMBINED_TRANSACTION_CONSTRUCTION";
+
+      assert.equal(transactions.length,2,
+        "UNEXPECTED_TRANSACTION_COUNT");
+
+      assert.equal(
+        await c.getGenesisHash(),
+        GENESIS
+      );
+
+      const allInstructions=[];
+
+      for(const entry of transactions){
+
+        const message=entry.tx.message;
+
+        assert.equal(
+          message.addressTableLookups.length,0
+        );
+
+        const decompiled=
+          w.TransactionMessage.decompile(message);
+
+        assert(decompiled.payerKey.equals(PAYER));
+
+        for(const ix of decompiled.instructions){
+
+          if(ix.programId.equals(
+            w.ComputeBudgetProgram.programId
+          )){
+            continue;
+          }
+
+          allInstructions.push(ix);
+        }
+      }
+
+      const combinedWormholeId=
+        receiver.wormhole.programId;
+
+      const receiverId=
+        receiver.receiver.programId;
+
+      const discriminator=name=>
+        crypto.createHash("sha256")
+          .update("global:"+name)
+          .digest()
+          .subarray(0,8);
+
+      const isInstruction=(ix,program,name)=>
+        ix.programId.equals(program) &&
+        ix.data.length>=8 &&
+        ix.data.subarray(0,8)
+          .equals(discriminator(name));
+
+      const verifyIndex=
+        allInstructions.findIndex(ix=>
+          isInstruction(
+            ix,
+            combinedWormholeId,
+            "verify_encoded_vaa_v1"
+          )
+        );
+
+      const postIndex=
+        allInstructions.findIndex(ix=>
+          isInstruction(
+            ix,
+            receiverId,
+            "post_update"
+          )
+        );
+
+      assert(verifyIndex>=0,
+        "FULL_WORMHOLE_VERIFY_MISSING");
+
+      assert(postIndex>verifyIndex,
+        "INVALID_POST_UPDATE_ORDER");
+
+      assert(!allInstructions.some(ix=>
+        isInstruction(
+          ix,
+          receiverId,
+          "post_update_atomic"
+        )
+      ),"PARTIAL_VERIFICATION_NOT_ALLOWED");
+
+      const blockhash=await c.getLatestBlockhash(
+        "finalized"
+      );
+
+      const message=new w.TransactionMessage({
+        payerKey:PAYER,
+        recentBlockhash:blockhash.blockhash,
+        instructions:[
+          w.ComputeBudgetProgram
+            .setComputeUnitLimit({
+              units:600000
+            }),
+          ...allInstructions
+        ]
+      }).compileToV0Message();
+
+      const combinedTx=
+        new w.VersionedTransaction(message);
+
+      assert(combinedTx.signatures.every(
+        signature=>signature.every(
+          byte=>byte===0
+        )
+      ));
+
+      let combinedSize=null;
+
+      try{
+
+        combinedSize=
+          combinedTx.serialize().length;
+
+      }catch{
+
+        console.log(
+          market+"_COMBINED_SIZE=OVERFLOW"
+        );
+      }
+
+      console.log(
+        market+"_COMBINED_TRANSACTION_BYTES="+
+        String(combinedSize??"UNAVAILABLE")
+      );
+
+      if(combinedSize===null ||
+         combinedSize>1232){
+
+        console.log(
+          market+"_COMBINED_SIZE_LIMIT=FAIL"
+        );
+
+        console.log(
+          market+"_COMBINED_SIMULATION=NOT_EXECUTED"
+        );
+
+      }else{
+
+        combinedSizePassed++;
+
+        console.log(
+          market+"_COMBINED_SIZE_LIMIT=PASS"
+        );
+
+        stage="COMBINED_TRANSACTION_SIMULATION";
+
+        const writable=message
+          .staticAccountKeys.filter(
+            (address,index)=>
+              index!==0 &&
+              message.isAccountWritable(index)
+          );
+
+        assert(writable.length>0);
+        assert(writable.length<=16);
+
+        const snapshot=
+          await c.getMultipleAccountsInfoAndContext(
+            writable,
+            {commitment:"finalized"}
+          );
+
+        const newAccounts=writable.filter(
+          (address,index)=>
+            snapshot.value[index]===null
+        );
+
+        assert(newAccounts.some(
+          address=>address.equals(updateAccount)
+        ),"PRICE_ACCOUNT_NOT_NEW");
+
+        const combinedSimulation=
+          await c.simulateTransaction(
+            combinedTx,{
+              sigVerify:false,
+              replaceRecentBlockhash:true,
+              commitment:"finalized",
+              minContextSlot:snapshot.context.slot,
+              accounts:{
+                encoding:"base64",
+                addresses:newAccounts.map(
+                  address=>address.toBase58()
+                )
+              }
+            }
+          );
+
+        const value=combinedSimulation.value;
+
+        console.log(
+          market+"_COMBINED_ERROR="+
+          JSON.stringify(value.err)
+        );
+
+        console.log(
+          market+"_COMBINED_COMPUTE_UNITS="+
+          String(value.unitsConsumed??"UNAVAILABLE")
+        );
+
+        const combinedLogs=value.logs||[];
+
+        for(const line of combinedLogs.filter(
+          line=>
+            /^(Program [1-9A-HJ-NP-Za-km-z]+ (invoke|success|failed|consumed)|Program log: Instruction:|Program log: AnchorError)/.test(line)
+        ).slice(0,80)){
+
+          console.log(
+            market+"_COMBINED_LOG="+
+            line.slice(0,500)
+          );
+        }
+
+        const afterCombined=
+          await c.getMultipleAccountsInfoAndContext(
+            newAccounts,{
+              commitment:"finalized",
+              minContextSlot:
+                combinedSimulation.context.slot
+            }
+          );
+
+        assert(afterCombined.value.every(
+          account=>account===null
+        ),"UNEXPECTED_PERSISTENT_ACCOUNT");
+
+        combinedNonPersistencePassed++;
+
+        console.log(
+          market+"_COMBINED_NON_PERSISTENCE=PASS"
+        );
+
+        assert.equal(value.err,null,
+          "COMBINED_SIMULATION_REJECTED");
+
+        assert(combinedLogs.some(line=>
+          /Instruction: VerifyEncodedVaaV1/i.test(line)
+        ));
+
+        assert(combinedLogs.some(line=>
+          /Instruction: PostUpdate$/i.test(line)
+        ));
+
+        assert(combinedLogs.includes(
+          "Program "+combinedWormholeId.toBase58()+" success"
+        ));
+
+        assert(combinedLogs.includes(
+          "Program "+receiverId.toBase58()+" success"
+        ));
+
+        combinedSimulationsPassed++;
+
+        console.log(
+          market+"_COMBINED_SIMULATION=PASS"
+        );
+
+        stage="SIMULATED_FULL_PRICE_ACCOUNT";
+
+        const priceIndex=newAccounts.findIndex(
+          address=>address.equals(updateAccount)
+        );
+
+        assert(priceIndex>=0);
+
+        assert(Array.isArray(value.accounts));
+
+        const simulatedPrice=
+          value.accounts[priceIndex];
+
+        assert(simulatedPrice);
+
+        assert.equal(
+          simulatedPrice.owner,
+          receiverId.toBase58()
+        );
+
+        assert.equal(
+          simulatedPrice.executable,false
+        );
+
+        const accountData=Buffer.isBuffer(
+          simulatedPrice.data
+        )
+          ?simulatedPrice.data
+          :Buffer.from(
+            simulatedPrice.data[0],
+            "base64"
+          );
+
+        assert.equal(accountData.length,134,
+          "INVALID_PRICE_ACCOUNT_LENGTH");
+
+        const expectedDiscriminator=
+          crypto.createHash("sha256")
+            .update("account:PriceUpdateV2")
+            .digest()
+            .subarray(0,8);
+
+        assert(accountData.subarray(0,8)
+          .equals(expectedDiscriminator));
+
+        assert.equal(accountData[40],1,
+          "PRICE_ACCOUNT_NOT_FULL");
+
+        const decodedPrice={
+          feedId:accountData
+            .subarray(41,73)
+            .toString("hex"),
+
+          rawPrice:accountData
+            .readBigInt64LE(73),
+
+          confidence:accountData
+            .readBigUInt64LE(81),
+
+          exponent:accountData
+            .readInt32LE(89),
+
+          publishTime:accountData
+            .readBigInt64LE(93),
+
+          previousPublishTime:accountData
+            .readBigInt64LE(101)
+        };
+
+        assert.equal(decodedPrice.feedId,feed);
+
+        assert.equal(
+          decodedPrice.rawPrice.toString(),
+          candidate.rawPrice
+        );
+
+        assert.equal(
+          decodedPrice.confidence.toString(),
+          candidate.confidence
+        );
+
+        assert.equal(
+          decodedPrice.exponent,
+          candidate.exponent
+        );
+
+        assert.equal(
+          decodedPrice.publishTime.toString(),
+          candidate.publishTime
+        );
+
+        assert.equal(
+          decodedPrice.previousPublishTime.toString(),
+          candidate.previousPublishTime
+        );
+
+        assert(
+          decodedPrice.previousPublishTime<close
+        );
+
+        assert(decodedPrice.publishTime>=close);
+
+        assert(
+          decodedPrice.publishTime-close<=60n
+        );
+
+        fullPriceAccountsValidated++;
+
+        console.log(
+          market+"_PRICE_ACCOUNT_OWNER=PASS"
+        );
+
+        console.log(
+          market+"_VERIFICATION_LEVEL=FULL"
+        );
+
+        console.log(
+          market+"_SIMULATED_PRICE_BINDING=PASS"
+        );
+
+        console.log(
+          market+"_FULL_PRICE_ACCOUNT=PASS"
+        );
+      }
+
       console.log(market+"_FULL_BUILD=PASS");
 
       passed++;
@@ -1129,7 +1524,52 @@ async function main(){
     )
   );
 
-  console.log("SECOND_TRANSACTION_SIMULATED=NO");
+
+
+  console.log(
+    "COMBINED_SIZE_CHECKS="+
+    combinedSizePassed+"/2"
+  );
+
+  console.log(
+    "COMBINED_RPC_SIMULATIONS="+
+    combinedSimulationsPassed+"/2"
+  );
+
+  console.log(
+    "SIMULATED_FULL_PRICE_ACCOUNTS="+
+    fullPriceAccountsValidated+"/2"
+  );
+
+  console.log(
+    "COMBINED_NON_PERSISTENCE="+
+    combinedNonPersistencePassed+"/2"
+  );
+
+  const fullSimulationReady=
+    combinedSizePassed===2 &&
+    combinedSimulationsPassed===2 &&
+    fullPriceAccountsValidated===2 &&
+    combinedNonPersistencePassed===2;
+
+  console.log(
+    "FULL_SEQUENCE_RPC_SIMULATION="+(
+      fullSimulationReady
+      ?"PASS":"REVIEW_REQUIRED"
+    )
+  );
+
+  console.log(
+    "FULL_PRICE_UPDATE_SIMULATED="+(
+      fullSimulationReady?"YES":"NO"
+    )
+  );
+
+  console.log("PERSISTENT_FULL_PRICE_UPDATE=NO");
+
+  console.log("SECOND_TRANSACTION_STANDALONE_SIMULATED=NO");
+
+
 
   console.log("FULL_VERIFICATION_EXECUTED=NO");
 
