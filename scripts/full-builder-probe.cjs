@@ -1,0 +1,324 @@
+const assert=require("node:assert/strict");
+const crypto=require("node:crypto");
+
+const w=require("@solana/web3.js");
+const sdk=require("@pythnetwork/price-service-sdk");
+const pyth=require("@pythnetwork/pyth-solana-receiver");
+
+const {
+  FEEDS,
+  validateBinary
+}=require("./historical-validator.cjs");
+
+const GENESIS=
+  "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+
+const PAYER=new w.PublicKey(
+  "HAv78VyWR7syQ6n9t9EGYnTdSY4LeDgnKZBktT6Exsgj"
+);
+
+const sha=b=>crypto.createHash("sha256")
+  .update(b).digest("hex");
+
+let signingAttempts=0;
+
+const wallet={
+  publicKey:PAYER,
+
+  async signTransaction(){
+    signingAttempts++;
+    throw new Error("SIGNING_DISABLED");
+  },
+
+  async signAllTransactions(){
+    signingAttempts++;
+    throw new Error("SIGNING_DISABLED");
+  }
+};
+
+async function main(){
+
+  console.log("=== FULL BUILDER PROBE ===");
+
+  const key=process.env.PYTH_API_KEY?.trim();
+
+  if(!key){
+    console.log("CREDENTIAL=NOT_AVAILABLE");
+    console.log("FULL_BUILDER_PROBE=REVIEW_REQUIRED");
+    return;
+  }
+
+  const c=new w.Connection(
+    "https://api.devnet.solana.com",
+    "finalized"
+  );
+
+  // Explicitly prohibit broadcast.
+  c.sendTransaction=async()=>{
+    throw new Error("BROADCAST_DISABLED");
+  };
+
+  c.sendRawTransaction=async()=>{
+    throw new Error("BROADCAST_DISABLED");
+  };
+
+  assert.equal(await c.getGenesisHash(),GENESIS);
+
+  const receiver=new pyth.PythSolanaReceiver({
+    connection:c,
+    wallet
+  });
+
+  assert.equal(
+    receiver.receiver.programId.toBase58(),
+    "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ"
+  );
+
+  const config=await c.getAccountInfo(
+    pyth.getConfigPda(receiver.receiver.programId),
+    "finalized"
+  );
+
+  assert(config);
+  assert(config.owner.equals(
+    receiver.receiver.programId
+  ));
+
+  const decoded=receiver.receiver.coder.accounts
+    .decode("Config",config.data);
+
+  assert(decoded.wormhole.equals(
+    receiver.wormhole.programId
+  ));
+
+  console.log("NETWORK=DEVNET");
+  console.log("RECEIVER_CONFIG=PASS");
+
+  const close=BigInt(
+    Math.floor(Date.now()/1000)-600
+  );
+
+  let passed=0;
+
+  for(const [market,feed] of Object.entries(FEEDS)){
+
+    let stage="HERMES";
+
+    try{
+
+      const url=new URL(
+        "https://pyth.dourolabs.app/hermes/v2/updates/price/"
+        +close
+      );
+
+      url.searchParams.append("ids[]",feed);
+      url.searchParams.set("parsed","true");
+      url.searchParams.set("encoding","hex");
+      url.searchParams.set("channel","fixed_rate@1000ms");
+
+      const response=await fetch(url,{
+        headers:{
+          Authorization:`Bearer ${key}`,
+          Accept:"application/json"
+        },
+        cache:"no-store",
+        redirect:"error",
+        signal:AbortSignal.timeout(10000)
+      });
+
+      console.log(market+"_HTTP="+response.status);
+
+      assert.equal(response.status,200);
+
+      const data=await response.json();
+
+      stage="BINARY_VALIDATION";
+
+      assert.equal(data.binary.encoding,"hex");
+      assert.equal(data.binary.data.length,1);
+
+      const hex=data.binary.data[0];
+
+      const candidate=validateBinary(
+        hex,
+        market,
+        close,
+        BigInt(Math.floor(Date.now()/1000)),
+        sdk
+      );
+
+      const bytes=Buffer.from(hex,"hex");
+
+      const accumulator=
+        sdk.parseAccumulatorUpdateData(bytes);
+
+      const vaa=accumulator.vaa;
+
+      assert(vaa.length>=6);
+
+      const signatureCount=vaa[5];
+
+      assert(vaa.length>=6+66*signatureCount);
+
+      console.log(
+        market+"_VAA_BYTES="+vaa.length
+      );
+
+      console.log(
+        market+"_VAA_SIGNATURE_COUNT="+signatureCount
+      );
+
+      console.log(
+        market+"_CLOSING_DELAY="+candidate.closingDelay
+      );
+
+      console.log(
+        market+"_PAYLOAD_SHA256="+sha(bytes)
+      );
+
+      stage="FULL_INSTRUCTIONS";
+
+      const builder=receiver.newTransactionBuilder({
+        closeUpdateAccounts:false
+      });
+
+      await builder.addPostPriceUpdates([
+        bytes.toString("base64")
+      ]);
+
+      const updateAccount=builder.getPriceUpdateAccount(
+        "0x"+feed
+      );
+
+      assert(updateAccount instanceof w.PublicKey);
+
+      stage="TRANSACTION_CONSTRUCTION";
+
+      const transactions=
+        await builder.buildVersionedTransactions({
+          computeUnitPriceMicroLamports:0,
+          tightComputeBudget:true
+        });
+
+      assert(transactions.length>0);
+      assert(transactions.length<=16);
+
+      const allowedPrograms=new Set([
+        receiver.receiver.programId.toBase58(),
+        receiver.wormhole.programId.toBase58(),
+        w.SystemProgram.programId.toBase58(),
+        w.ComputeBudgetProgram.programId.toBase58()
+      ]);
+
+      let instructions=0;
+      let receiverInstructions=0;
+      let wormholeInstructions=0;
+      let maximumSize=0;
+
+      for(const entry of transactions){
+
+        const tx=entry.tx;
+
+        assert(tx instanceof w.VersionedTransaction);
+
+        assert(tx.message.staticAccountKeys[0]
+          .equals(PAYER));
+
+        assert.equal(
+          tx.message.addressTableLookups.length,0
+        );
+
+        assert(tx.signatures.every(
+          s=>s.every(byte=>byte===0)
+        ),"UNEXPECTED_SIGNATURE");
+
+        const size=tx.serialize().length;
+
+        assert(size<=1232);
+
+        maximumSize=Math.max(maximumSize,size);
+
+        for(const ix of tx.message.compiledInstructions){
+
+          const program=tx.message.staticAccountKeys[
+            ix.programIdIndex
+          ].toBase58();
+
+          assert(
+            allowedPrograms.has(program),
+            "UNEXPECTED_PROGRAM"
+          );
+
+          instructions++;
+
+          if(program===receiver.receiver.programId.toBase58()){
+            receiverInstructions++;
+          }
+
+          if(program===receiver.wormhole.programId.toBase58()){
+            wormholeInstructions++;
+          }
+        }
+      }
+
+      assert(receiverInstructions>0);
+      assert(wormholeInstructions>0);
+
+      console.log(
+        market+"_TRANSACTIONS="+transactions.length
+      );
+
+      console.log(
+        market+"_INSTRUCTIONS="+instructions
+      );
+
+      console.log(
+        market+"_MAX_TRANSACTION_BYTES="+maximumSize
+      );
+
+      console.log(
+        market+"_RECEIVER_INSTRUCTIONS="+receiverInstructions
+      );
+
+      console.log(
+        market+"_WORMHOLE_INSTRUCTIONS="+wormholeInstructions
+      );
+
+      console.log(market+"_FULL_BUILD=PASS");
+
+      passed++;
+
+    }catch(error){
+
+      console.log(market+"_FAILED_STAGE="+stage);
+      console.log(market+"_ERROR_TYPE="+error.name);
+      console.log(market+"_FULL_BUILD=REVIEW_REQUIRED");
+
+    }
+  }
+
+  assert.equal(await c.getGenesisHash(),GENESIS);
+
+  assert.equal(signingAttempts,0);
+
+  console.log("=== FULL BUILDER PROBE SUMMARY ===");
+  console.log("FULL_BUILD_CANDIDATES="+passed+"/2");
+  console.log("SIGNING_ATTEMPTS="+signingAttempts);
+  console.log("TRANSACTIONS_SENT=0");
+  console.log("CRYPTOGRAPHIC_VERIFICATION=NO");
+  console.log("API_KEY_EXPOSED=NO");
+  console.log("SETTLEMENT_AUTHORIZED=NO");
+  console.log("MAINNET_READY=NO");
+
+  console.log(
+    "FULL_BUILDER_PROBE="+(
+      passed===2?"PASS":"REVIEW_REQUIRED"
+    )
+  );
+}
+
+main().catch(error=>{
+  console.log("ERROR_TYPE="+error.name);
+  console.log("FULL_BUILDER_PROBE=REVIEW_REQUIRED");
+  process.exitCode=1;
+});
