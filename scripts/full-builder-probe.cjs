@@ -1,6 +1,13 @@
 const assert=require("node:assert/strict");
 
 const {
+  verifyMerkleInclusion,
+  normalizeProof
+}=require("./merkle-crypto.cjs");
+
+
+
+const {
   loadCrypto,
   decodeGuardianSet,
   verifyVaaSignatures
@@ -114,6 +121,11 @@ async function main(){
   let verifiedSignatureCount=0;
   let signatureMarketsPassed=0;
   let negativeTestsPassed=0;
+
+  let merkleMarketsPassed=0;
+  let merkleNegativeTestsPassed=0;
+
+
 
 
 
@@ -518,6 +530,195 @@ async function main(){
         market+"_WRONG_GUARDIAN_REJECTED=PASS"
       );
 
+
+      stage="AUTHENTIC_MERKLE_VERIFICATION";
+
+      assert.equal(
+        verification.allIncludedSignaturesValid,
+        true
+      );
+
+      const matchingUpdates=
+        accumulator.updates.filter(update=>{
+
+          const message=
+            sdk.parsePriceFeedMessage(
+              update.message
+            );
+
+          return message.feedId
+            .toString("hex")===feed;
+        });
+
+      assert.equal(
+        matchingUpdates.length,1,
+        "AMBIGUOUS_MERKLE_UPDATE"
+      );
+
+      const selected=matchingUpdates[0];
+
+      assert(Buffer.isBuffer(selected.message));
+
+      const proof=normalizeProof(
+        selected.proof
+      );
+
+      assert(proof.length>0,
+        "EMPTY_AUTHENTIC_MERKLE_PROOF");
+
+      const merkle=verifyMerkleInclusion(
+        guardianCrypto,
+        vaa,
+        selected.message,
+        proof
+      );
+
+      assert.equal(
+        merkle.merkleInclusionVerified,true
+      );
+
+      assert.equal(
+        merkle.signedRoot,
+        merkle.calculatedRoot
+      );
+
+      assert.equal(
+        merkle.fullVerification,false
+      );
+
+      assert.equal(
+        merkle.settlementAuthorized,false
+      );
+
+      merkleMarketsPassed++;
+
+      console.log(
+        market+"_MERKLE_RESULT="+
+        JSON.stringify(merkle)
+      );
+
+      console.log(
+        market+"_MERKLE_DEPTH="+
+        proof.length
+      );
+
+      console.log(
+        market+"_MERKLE_INCLUSION=PASS"
+      );
+
+      console.log(
+        market+"_SIGNED_PRICE_BINDING=PASS"
+      );
+
+      stage="AUTHENTIC_MERKLE_NEGATIVE_TESTS";
+
+      // All negative cases use isolated copies.
+
+      const modifiedMessage=
+        Buffer.from(selected.message);
+
+      modifiedMessage[
+        modifiedMessage.length-1
+      ]^=1;
+
+      assert.throws(()=>verifyMerkleInclusion(
+        guardianCrypto,
+        vaa,
+        modifiedMessage,
+        proof
+      ));
+
+      merkleNegativeTestsPassed++;
+
+      console.log(
+        market+"_MERKLE_MODIFIED_MESSAGE_REJECTED=PASS"
+      );
+
+      const modifiedProof=proof.map(
+        node=>Buffer.from(node)
+      );
+
+      modifiedProof[0][0]^=1;
+
+      assert.throws(()=>verifyMerkleInclusion(
+        guardianCrypto,
+        vaa,
+        selected.message,
+        modifiedProof
+      ));
+
+      merkleNegativeTestsPassed++;
+
+      console.log(
+        market+"_MERKLE_MODIFIED_PROOF_REJECTED=PASS"
+      );
+
+      const modifiedRoot=Buffer.from(vaa);
+
+      modifiedRoot[
+        modifiedRoot.length-1
+      ]^=1;
+
+      assert.throws(()=>verifyMerkleInclusion(
+        guardianCrypto,
+        modifiedRoot,
+        selected.message,
+        proof
+      ));
+
+      merkleNegativeTestsPassed++;
+
+      console.log(
+        market+"_MERKLE_MODIFIED_ROOT_REJECTED=PASS"
+      );
+
+      assert.throws(()=>verifyMerkleInclusion(
+        guardianCrypto,
+        vaa,
+        selected.message,
+        proof.slice(0,-1)
+      ));
+
+      merkleNegativeTestsPassed++;
+
+      console.log(
+        market+"_MERKLE_TRUNCATED_PROOF_REJECTED=PASS"
+      );
+
+      const wrongFeedMessage=
+        Buffer.from(selected.message);
+
+      // PriceFeedMessage:
+      // byte 0 = message type
+      // bytes 1..32 = feed ID.
+
+      assert(wrongFeedMessage.length>=33);
+
+      assert.equal(
+        wrongFeedMessage[0],0,
+        "UNEXPECTED_PRICE_MESSAGE_TYPE"
+      );
+
+      const otherFeed=market==="SOLUSD"
+        ?FEEDS.DOGEUSD
+        :FEEDS.SOLUSD;
+
+      Buffer.from(otherFeed,"hex")
+        .copy(wrongFeedMessage,1);
+
+      assert.throws(()=>verifyMerkleInclusion(
+        guardianCrypto,
+        vaa,
+        wrongFeedMessage,
+        proof
+      ));
+
+      merkleNegativeTestsPassed++;
+
+      console.log(
+        market+"_MERKLE_WRONG_FEED_REJECTED=PASS"
+      );
+
       stage="FULL_INSTRUCTIONS";
 
       const builder=receiver.newTransactionBuilder({
@@ -675,7 +876,41 @@ async function main(){
     )
   );
 
-  console.log("MERKLE_PROOF_VERIFIED=NO");
+
+
+  console.log(
+    "AUTHENTIC_MERKLE_PROOFS="+
+    merkleMarketsPassed+"/2"
+  );
+
+  console.log(
+    "AUTHENTIC_MERKLE_NEGATIVE_TESTS="+
+    merkleNegativeTestsPassed+"/10"
+  );
+
+  console.log(
+    "MERKLE_PROOF_VERIFIED="+(
+      merkleMarketsPassed===2
+      ?"PASS":"NO"
+    )
+  );
+
+  const independentCryptoReady=
+    authenticSignatureCount===6 &&
+    verifiedSignatureCount===6 &&
+    signatureMarketsPassed===2 &&
+    negativeTestsPassed===8 &&
+    merkleMarketsPassed===2 &&
+    merkleNegativeTestsPassed===10;
+
+  console.log(
+    "INDEPENDENT_CRYPTO_VALIDATION="+(
+      independentCryptoReady
+      ?"PASS":"REVIEW_REQUIRED"
+    )
+  );
+
+
 
   console.log("EFFECTIVE_ONCHAIN_QUORUM_VERIFIED=NO");
 
