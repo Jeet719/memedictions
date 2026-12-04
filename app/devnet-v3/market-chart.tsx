@@ -37,7 +37,17 @@ export function buildCandles(
 
   const candles = new Map<number, Candle>();
 
+  const latest = ordered[ordered.length - 1];
+
+  if (!latest) return [];
+
+  const cutoff =
+    Math.floor(latest.timestamp / 15) * 15
+    - 39 * 15;
+
   for (const sample of ordered) {
+
+    if (sample.timestamp < cutoff) continue;
 
     // Fifteen-second buckets.
     const time =
@@ -114,14 +124,46 @@ export default function MarketChart({
   const top = high + padding;
 
   const y = (price: number) =>
-    225 - (
+    220 - (
       (price - bottom) /
       (top - bottom)
-    ) * 205;
+    ) * 200;
 
-  const slot = 640 / Math.max(
-    candles.length, 20
-  );
+  const slots = last
+    ? Math.max(
+        20,
+        Math.round(
+          (last.timestamp - candles[0].timestamp) / 15
+        ) + 1
+      )
+    : 20;
+
+  const firstBucket = last
+    ? last.timestamp - (slots - 1) * 15
+    : 0;
+
+  const slot = 640 / slots;
+
+  const xFor = (timestamp: number) =>
+    12 + (
+      (timestamp - firstBucket) / 15 + 0.5
+    ) * slot;
+
+  const axisSlots = [
+    0,
+    Math.floor((slots - 1) / 3),
+    Math.floor((slots - 1) * 2 / 3),
+    slots - 1,
+  ];
+
+  const forming = !!last &&
+    live.fresh &&
+    live.clock >= last.timestamp &&
+    live.clock < last.timestamp + 15;
+
+  const ageLabel = Number.isFinite(live.age)
+    ? `${Math.max(0, live.age)}s old`
+    : "Age unavailable";
 
   return (
     <div
@@ -132,7 +174,9 @@ export default function MarketChart({
       <div className={styles.chartHeader}>
 
         <div>
-          <small>{market} · PRICE CHART</small>
+          <small>
+            {market} · 15s OBSERVED CANDLES
+          </small>
 
           <strong>
             {last && live.fresh
@@ -144,12 +188,12 @@ export default function MarketChart({
         <span className={styles.oracleBadge}>
           {live.fresh
             ? live.source === "PYTH_ONCHAIN"
-              ? `Pyth On-chain · ${Math.max(0,live.age)}s old`
-              : "Pyth Hermes · Display only"
-            : live.status === "CONNECTING"
-              ? "Connecting to oracle"
-              : hasData
-                ? "Historical samples · Not live"
+              ? `Pyth On-chain · Display only · ${ageLabel}`
+              : `Pyth Hermes · Display only · ${ageLabel}`
+            : hasData
+              ? "Historical samples · Not live"
+              : live.status === "CONNECTING"
+                ? "Connecting to oracle"
                 : "Oracle unavailable"}
         </span>
 
@@ -158,7 +202,7 @@ export default function MarketChart({
       <div className={styles.chartCanvas}>
 
         <svg
-          viewBox="0 0 760 260"
+          viewBox="0 0 760 280"
           role="img"
           aria-label={
             hasData
@@ -181,7 +225,7 @@ export default function MarketChart({
 
                 {hasData && (
                   <text
-                    x="672"
+                    x="666"
                     y={line + 4}
                     fontSize="11"
                     fill="#aeb6cc"
@@ -198,10 +242,13 @@ export default function MarketChart({
             )
           )}
 
-          {candles.map((candle, index) => {
+          {candles.map((candle) => {
 
-            const x =
-              18 + index * slot + slot / 2;
+            const x = xFor(candle.timestamp);
+
+            const current =
+              forming &&
+              candle.timestamp === last.timestamp;
 
             const color =
               candle.close >= candle.open
@@ -239,10 +286,104 @@ export default function MarketChart({
                   height={bodyHeight}
                   rx="1"
                   fill={color}
+                  stroke={current ? "#e2e8f0" : color}
+                  strokeWidth={current ? 1 : 0}
                 />
+
+                <title>
+                  {new Date(
+                    candle.timestamp * 1000
+                  ).toISOString()}
+                  {" | O: " + formatPrice(market,candle.open)}
+                  {" | H: " + formatPrice(market,candle.high)}
+                  {" | L: " + formatPrice(market,candle.low)}
+                  {" | C: " + formatPrice(market,candle.close)}
+                  {current ? " | Forming bucket" : ""}
+                </title>
               </g>
             );
           })}
+
+          {hasData && axisSlots.map((index,i) => {
+
+            const timestamp =
+              firstBucket + index * 15;
+
+            return (
+              <g key={timestamp}>
+                <line
+                  x1={xFor(timestamp)}
+                  x2={xFor(timestamp)}
+                  y1="224"
+                  y2="230"
+                  stroke="#64748b"
+                />
+
+                <text
+                  x={xFor(timestamp)}
+                  y="246"
+                  textAnchor={
+                    i === 0 ? "start"
+                    : i === axisSlots.length - 1
+                      ? "end"
+                      : "middle"
+                  }
+                  fontSize="11"
+                  fill="#aeb6cc"
+                >
+                  {new Date(timestamp * 1000)
+                    .toISOString().slice(11,19)}
+                </text>
+              </g>
+            );
+
+          })}
+
+          {last && live.fresh && (
+            <g>
+              <line
+                x1="12"
+                x2="652"
+                y1={y(last.close)}
+                y2={y(last.close)}
+                stroke="#38d9b0"
+                strokeWidth="1"
+                strokeDasharray="5 4"
+              />
+
+              <rect
+                x="654"
+                y={y(last.close) - 9}
+                width="104"
+                height="18"
+                rx="3"
+                fill="#087d63"
+              />
+
+              <text
+                x="706"
+                y={y(last.close) + 4}
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight="bold"
+                fill="#ffffff"
+              >
+                {formatPrice(market,last.close)}
+              </text>
+            </g>
+          )}
+
+          {hasData && (
+            <text
+              x="332"
+              y="268"
+              textAnchor="middle"
+              fontSize="11"
+              fill="#94a3b8"
+            >
+              UTC · 15s buckets · Observed samples
+            </text>
+          )}
 
         </svg>
 
@@ -315,8 +456,12 @@ export default function MarketChart({
             {" "}
           </>
         )}
+        {forming && "Outlined candle: forming bucket. "}
         Candles use observed samples, not a complete
-        exchange trade history.
+        exchange trade history. Empty time intervals
+        are not filled with simulated prices.
+        History is retained in this page session only.
+        Source changes reset the displayed series.
         Round duration is configured, not an
         active countdown. Settlement requires
         verified on-chain oracle data.

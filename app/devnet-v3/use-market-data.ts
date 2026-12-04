@@ -26,6 +26,14 @@ type MarketState = {
     | "UNAVAILABLE";
 };
 
+// Bounded browser-session history.
+// Never persisted to storage or exposed as a fresh
+// price before a new successful oracle response.
+const marketHistory: Record<Market, PriceSample[]> = {
+  "DOGE/USD": [],
+  "SOL/USD": [],
+};
+
 export function useMarketData(market: Market) {
 
   const [state, setState] =
@@ -65,13 +73,14 @@ export function useMarketData(market: Market) {
       AbortController |
       undefined;
 
-    let history: PriceSample[] = [];
+    let history: PriceSample[] =
+      marketHistory[market].slice(-600);
 
     let hermesRetryAt = 0;
 
     setState({
       market,
-      samples: [],
+      samples: history,
       status: "CONNECTING",
     });
 
@@ -197,6 +206,7 @@ export function useMarketData(market: Market) {
         if (last && last.source !== sample.source) {
 
           history = [];
+          marketHistory[market] = [];
 
         }
 
@@ -205,6 +215,10 @@ export function useMarketData(market: Market) {
           history,
           sample
         );
+
+        marketHistory[market] = history.slice(-600);
+
+        setClock(Math.floor(Date.now() / 1000));
 
         setState({
           market,
@@ -306,6 +320,7 @@ export function useMarketData(market: Market) {
     ...current,
     fresh,
     age,
+    clock,
     source: last?.source ?? null,
   };
 
