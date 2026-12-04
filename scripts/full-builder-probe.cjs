@@ -1,4 +1,12 @@
 const assert=require("node:assert/strict");
+
+const {
+  loadCrypto,
+  decodeGuardianSet,
+  verifyVaaSignatures
+}=require("./guardian-crypto.cjs");
+
+
 const crypto=require("node:crypto");
 
 const w=require("@solana/web3.js");
@@ -99,6 +107,15 @@ async function main(){
   );
 
   let passed=0;
+
+  const guardianCrypto=loadCrypto(process.cwd());
+
+  let authenticSignatureCount=0;
+  let verifiedSignatureCount=0;
+  let signatureMarketsPassed=0;
+  let negativeTestsPassed=0;
+
+
 
   for(const [market,feed] of Object.entries(FEEDS)){
 
@@ -333,6 +350,174 @@ async function main(){
         market+"_GUARDIAN_DISCOVERY=PASS"
       );
 
+
+      stage="AUTHENTIC_SIGNATURE_VERIFICATION";
+
+      const guardianDecoded=decodeGuardianSet(
+        guardian.data,
+        guardianIndex
+      );
+
+      assert.equal(guardianDecoded.index,1,
+        "GUARDIAN_SET_CHANGED");
+
+      assert.equal(guardianDecoded.count,5,
+        "GUARDIAN_COUNT_CHANGED");
+
+      assert.equal(signatureCount,3,
+        "SIGNATURE_COUNT_CHANGED");
+
+      const chainNow=await c.getBlockTime(
+        guardianSnapshot.context.slot
+      );
+
+      assert(Number.isSafeInteger(chainNow),
+        "CHAIN_CLOCK_UNAVAILABLE");
+
+      assert(chainNow>0,
+        "INVALID_CHAIN_CLOCK");
+
+      assert(
+        guardianDecoded.creationTime<=chainNow,
+        "GUARDIAN_CREATED_IN_FUTURE"
+      );
+
+      authenticSignatureCount+=signatureCount;
+
+      const verification=verifyVaaSignatures(
+        vaa,
+        guardian.data,
+        chainNow,
+        guardianCrypto
+      );
+
+      assert.equal(
+        verification.verifiedSignatures,
+        signatureCount,
+        "SIGNATURE_VERIFICATION_INCOMPLETE"
+      );
+
+      assert.equal(
+        verification.allIncludedSignaturesValid,
+        true
+      );
+
+      assert.equal(
+        verification.fullVerification,
+        false
+      );
+
+      assert.equal(
+        verification.settlementAuthorized,
+        false
+      );
+
+      verifiedSignatureCount+=
+        verification.verifiedSignatures;
+
+      signatureMarketsPassed++;
+
+      console.log(
+        market+"_CRYPTO_RESULT="+
+        JSON.stringify(verification)
+      );
+
+      console.log(
+        market+"_ECDSA_SIGNATURES="+
+        verification.verifiedSignatures+
+        "/"+signatureCount
+      );
+
+      console.log(
+        market+"_GUARDIAN_COUNT="+
+        guardianDecoded.count
+      );
+
+      console.log(
+        market+"_CHAIN_CLOCK="+chainNow
+      );
+
+      console.log(
+        market+"_SIGNATURES_CRYPTOGRAPHICALLY_VALID=PASS"
+      );
+
+      stage="AUTHENTIC_NEGATIVE_TESTS";
+
+      // All mutations are isolated copies.
+      // No modified payload is sent to Solana.
+
+      const modifiedBody=Buffer.from(vaa);
+
+      modifiedBody[modifiedBody.length-1]^=1;
+
+      assert.throws(()=>verifyVaaSignatures(
+        modifiedBody,
+        guardian.data,
+        chainNow,
+        guardianCrypto
+      ));
+
+      negativeTestsPassed++;
+
+      console.log(
+        market+"_MODIFIED_BODY_REJECTED=PASS"
+      );
+
+      const modifiedSignature=Buffer.from(vaa);
+
+      modifiedSignature[10]^=1;
+
+      assert.throws(()=>verifyVaaSignatures(
+        modifiedSignature,
+        guardian.data,
+        chainNow,
+        guardianCrypto
+      ));
+
+      negativeTestsPassed++;
+
+      console.log(
+        market+"_MODIFIED_SIGNATURE_REJECTED=PASS"
+      );
+
+      const duplicateSigner=Buffer.from(vaa);
+
+      duplicateSigner[6+66]=duplicateSigner[6];
+
+      assert.throws(()=>verifyVaaSignatures(
+        duplicateSigner,
+        guardian.data,
+        chainNow,
+        guardianCrypto
+      ));
+
+      negativeTestsPassed++;
+
+      console.log(
+        market+"_DUPLICATE_SIGNER_REJECTED=PASS"
+      );
+
+      const wrongGuardian=Buffer.from(
+        guardian.data
+      );
+
+      wrongGuardian[
+        16+20*signatureIndices[0]
+      ]^=1;
+
+      assert.throws(()=>verifyVaaSignatures(
+        vaa,
+        wrongGuardian,
+        chainNow,
+        guardianCrypto
+      ));
+
+      negativeTestsPassed++;
+
+      console.log(
+        market+"_WRONG_GUARDIAN_REJECTED=PASS"
+      );
+
       stage="FULL_INSTRUCTIONS";
 
       const builder=receiver.newTransactionBuilder({
@@ -459,6 +644,44 @@ async function main(){
   assert.equal(signingAttempts,0);
 
   console.log("=== FULL BUILDER PROBE SUMMARY ===");
+
+  console.log(
+    "AUTHENTIC_SIGNATURES_RECEIVED="+
+    authenticSignatureCount+"/6"
+  );
+
+  console.log(
+    "AUTHENTIC_SIGNATURES_VERIFIED="+
+    verifiedSignatureCount+"/6"
+  );
+
+  console.log(
+    "SIGNATURE_MARKETS_PASSED="+
+    signatureMarketsPassed+"/2"
+  );
+
+  console.log(
+    "AUTHENTIC_NEGATIVE_TESTS="+
+    negativeTestsPassed+"/8"
+  );
+
+  console.log(
+    "INDEPENDENT_SIGNATURE_VERIFICATION="+(
+      authenticSignatureCount===6 &&
+      verifiedSignatureCount===6 &&
+      signatureMarketsPassed===2 &&
+      negativeTestsPassed===8
+      ?"PASS":"REVIEW_REQUIRED"
+    )
+  );
+
+  console.log("MERKLE_PROOF_VERIFIED=NO");
+
+  console.log("EFFECTIVE_ONCHAIN_QUORUM_VERIFIED=NO");
+
+  console.log("FULL_VERIFICATION_EXECUTED=NO");
+
+
   console.log("FULL_BUILD_CANDIDATES="+passed+"/2");
   console.log("SIGNING_ATTEMPTS="+signingAttempts);
   console.log("TRANSACTIONS_SENT=0");
