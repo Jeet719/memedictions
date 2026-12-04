@@ -108,19 +108,6 @@ async function main(){
 
       assert(bytes.length<=65536);
 
-      const base64=bytes.toString("base64");
-
-      const chunks=base64.match(/.{1,800}/g);
-
-      console.log(market+"_CHUNKS="+chunks.length);
-
-      chunks.forEach((chunk,i)=>{
-        console.log(
-          "PYTH_EVIDENCE_"+market+"_"+
-          (i+1)+"/"+chunks.length+"="+chunk
-        );
-      });
-
       console.log(
         market+"_SHA256="+crypto
           .createHash("sha256")
