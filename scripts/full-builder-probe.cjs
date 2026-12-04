@@ -176,6 +176,163 @@ async function main(){
         market+"_PAYLOAD_SHA256="+sha(bytes)
       );
 
+
+      stage="GUARDIAN_SET_DISCOVERY";
+
+      assert.equal(vaa[0],1,"UNEXPECTED_VAA_VERSION");
+
+      const guardianIndex=vaa.readUInt32BE(1);
+
+      const guardianSeed=Buffer.alloc(4);
+
+      guardianSeed.writeUInt32BE(
+        guardianIndex,0
+      );
+
+      const [guardianAddress]=
+        w.PublicKey.findProgramAddressSync(
+          [
+            Buffer.from("GuardianSet"),
+            guardianSeed
+          ],
+          receiver.wormhole.programId
+        );
+
+      console.log(
+        market+"_GUARDIAN_INDEX="+guardianIndex
+      );
+
+      console.log(
+        market+"_GUARDIAN_ADDRESS="+
+        guardianAddress.toBase58()
+      );
+
+      const guardianSnapshot=
+        await c.getAccountInfoAndContext(
+          guardianAddress,
+          "finalized"
+        );
+
+      const guardian=guardianSnapshot.value;
+
+      assert(guardian,"GUARDIAN_ACCOUNT_MISSING");
+
+      assert(
+        guardian.owner.equals(
+          receiver.wormhole.programId
+        ),
+        "GUARDIAN_OWNER_MISMATCH"
+      );
+
+      assert.equal(guardian.executable,false);
+
+      assert(guardian.data.length<=4096,
+        "GUARDIAN_ACCOUNT_TOO_LARGE");
+
+      console.log(
+        market+"_GUARDIAN_OWNER=PASS"
+      );
+
+      console.log(
+        market+"_GUARDIAN_BYTES="+
+        guardian.data.length
+      );
+
+      console.log(
+        market+"_GUARDIAN_CONTEXT_SLOT="+
+        guardianSnapshot.context.slot
+      );
+
+      console.log(
+        market+"_GUARDIAN_SHA256="+
+        sha(guardian.data)
+      );
+
+      // GuardianSet is public on-chain account data.
+      // Never emit the Hermes credential or VAA bytes.
+
+      console.log(
+        market+"_GUARDIAN_ACCOUNT_HEX="+
+        guardian.data.toString("hex")
+      );
+
+      const signatureIndices=[];
+
+      for(let i=0;i<signatureCount;i++){
+
+        signatureIndices.push(
+          vaa[6+i*66]
+        );
+      }
+
+      assert.equal(
+        new Set(signatureIndices).size,
+        signatureCount,
+        "DUPLICATE_SIGNATURE_INDEX"
+      );
+
+      assert(signatureIndices.every(
+        (v,i)=>i===0 ||
+          v>signatureIndices[i-1]
+      ),"INVALID_SIGNATURE_ORDER");
+
+      console.log(
+        market+"_SIGNATURE_INDICES="+
+        JSON.stringify(signatureIndices)
+      );
+
+      const bodyOffset=6+66*signatureCount;
+
+      assert(vaa.length>=bodyOffset+51,
+        "INVALID_VAA_BODY");
+
+      const emitterChain=vaa.readUInt16BE(
+        bodyOffset+8
+      );
+
+      const emitterAddress=new w.PublicKey(
+        vaa.subarray(
+          bodyOffset+10,
+          bodyOffset+42
+        )
+      );
+
+      const authorized=
+        decoded.validDataSources.some(
+          source=>
+            Number(source.chain)===emitterChain &&
+            source.emitter.equals(emitterAddress)
+        );
+
+      console.log(
+        market+"_EMITTER_CHAIN="+emitterChain
+      );
+
+      console.log(
+        market+"_EMITTER_ADDRESS="+
+        emitterAddress.toBase58()
+      );
+
+      assert(authorized,
+        "UNAUTHORIZED_VAA_EMITTER");
+
+      console.log(
+        market+"_AUTHORIZED_EMITTER=PASS"
+      );
+
+      const accountNames=(
+        receiver.wormhole.idl.accounts||[]
+      ).map(a=>a.name);
+
+      console.log(
+        market+"_WORMHOLE_IDL_ACCOUNTS="+
+        JSON.stringify(accountNames)
+      );
+
+      console.log(
+        market+"_GUARDIAN_DISCOVERY=PASS"
+      );
+
       stage="FULL_INSTRUCTIONS";
 
       const builder=receiver.newTransactionBuilder({
