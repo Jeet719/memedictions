@@ -15,6 +15,10 @@ import {
   discoverMarketRound,
 } from "../../../../lib/memedictions-round-discovery-reader-v3";
 
+import {
+  classifyRoundState,
+} from "../../../../lib/memedictions-round-classifier-v3";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -356,15 +360,23 @@ export async function GET(request: Request) {
       throw new Error("RESULT_BINDING_MISMATCH");
     }
 
+    const classification = classifyRoundState({
+      round,
+      policy,
+      result,
+      chainNow: clock.unixTimestamp,
+    });
+
     return respond({
       ok: true,
       market,
       roundId: id,
-      state: "ROUND_CANDIDATE_UNVERIFIED",
+      ...classification,
       round,
       policy,
       result,
       clock,
+      classificationBasis: "FINALIZED_ACCOUNT_SNAPSHOT",
     }, 200);
 
   } catch {

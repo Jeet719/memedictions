@@ -13,6 +13,7 @@ import styles from "./devnet-v3.module.css";
 import MarketChart from "./market-chart";
 import PredictionForm from "./prediction-form";
 import MyPredictions from "./my-predictions";
+import HistoricalRound from "./historical-round";
 
 import {
   MEMEDICTIONS_DEVNET as config,
@@ -438,6 +439,8 @@ export default function DevnetV3Page() {
           />
 
         </section>
+
+        <HistoricalRound />
 
         <MyPredictions wallet={walletSnapshot} />
 
