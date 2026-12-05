@@ -118,9 +118,7 @@ async function main(){
   console.log("NETWORK=DEVNET");
   console.log("RECEIVER_CONFIG=PASS");
 
-  const close=BigInt(
-    Math.floor(Date.now()/1000)-600
-  );
+  const close=1796476409n;
 
   let passed=0;
 
@@ -1036,6 +1034,89 @@ async function main(){
       );
 
 
+
+
+      if(market==="SOLUSD"){
+
+        assert.equal(
+          verification.allIncludedSignaturesValid,
+          true
+        );
+
+        assert.equal(
+          merkle.merkleInclusionVerified,
+          true
+        );
+
+        assert.equal(
+          BigInt(candidate.close),
+          close
+        );
+
+        const roundOpening=5363763132n;
+
+        const historicalClosing=
+          BigInt(candidate.rawPrice);
+
+        assert(historicalClosing>0n);
+
+        const expectedOutcome=
+          historicalClosing>roundOpening
+            ?"UP"
+            :historicalClosing<roundOpening
+              ?"DOWN":"TIE";
+
+        console.log(
+          "TARGET_ROUND_ID=12561642942200715552"
+        );
+
+        console.log(
+          "TARGET_CLOSE="+close.toString()
+        );
+
+        console.log(
+          "TARGET_OPENING_RAW="+
+          roundOpening.toString()
+        );
+
+        console.log(
+          "TARGET_CLOSING_RAW="+
+          historicalClosing.toString()
+        );
+
+        console.log(
+          "TARGET_PREVIOUS_PUBLISH_TIME="+
+          candidate.previousPublishTime
+        );
+
+        console.log(
+          "TARGET_PUBLISH_TIME="+
+          candidate.publishTime
+        );
+
+        console.log(
+          "TARGET_CONFIDENCE="+
+          candidate.confidence
+        );
+
+        console.log(
+          "TARGET_EXPONENT="+
+          candidate.exponent
+        );
+
+        console.log(
+          "TARGET_EXPECTED_OUTCOME="+
+          expectedOutcome
+        );
+
+        console.log(
+          "TARGET_HISTORICAL_CRYPTO=PASS"
+        );
+
+        console.log(
+          "TARGET_SETTLEMENT_AUTHORIZED=NO"
+        );
+      }
 
       stage="ENCRYPTED_TRANSPORT_PREPARATION";
 
