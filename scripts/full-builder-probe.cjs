@@ -606,6 +606,88 @@ async function main(){
         merkle.settlementAuthorized,false
       );
 
+
+      if(market==="SOLUSD"){
+
+        assert.equal(
+          verification.allIncludedSignaturesValid,
+          true
+        );
+
+        assert.equal(
+          merkle.merkleInclusionVerified,
+          true
+        );
+
+        const targetClose=1796476409n;
+        const opening=5363763132n;
+
+        const closing=
+          BigInt(candidate.rawPrice);
+
+        const previous=
+          BigInt(candidate.previousPublishTime);
+
+        const published=
+          BigInt(candidate.publishTime);
+
+        const confidence=
+          BigInt(candidate.confidence);
+
+        assert.equal(close,targetClose);
+
+        assert.equal(
+          BigInt(candidate.close),
+          targetClose
+        );
+
+        assert(closing>0n);
+
+        assert(previous>0n);
+        assert(previous<targetClose);
+        assert(published>=targetClose);
+        assert(published-targetClose<=60n);
+
+        assert.equal(
+          Number(candidate.exponent),-8
+        );
+
+        assert(confidence>=0n);
+
+        assert(confidence*100n<=closing*2n);
+
+        const outcome=
+          closing>opening?"UP":
+          closing<opening?"DOWN":"TIE";
+
+        const evidence={
+          network:"devnet",
+          market:"SOLUSD",
+          roundId:"12561642942200715552",
+          close:targetClose.toString(),
+          openingRaw:opening.toString(),
+          closingRaw:closing.toString(),
+          previousPublishTime:
+            previous.toString(),
+          publishTime:
+            published.toString(),
+          confidence:
+            confidence.toString(),
+          exponent:-8,
+          expectedOutcome:outcome,
+          signaturesVerified:
+            verification.verifiedSignatures,
+          merkleVerified:true,
+          fullOnchainAccountCreated:false,
+          settlementAuthorized:false
+        };
+
+        console.log(
+          "PERSISTENT_SOL_RESULT="+
+          JSON.stringify(evidence)
+        );
+      }
+
       merkleMarketsPassed++;
 
       console.log(
