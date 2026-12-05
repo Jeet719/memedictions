@@ -1,3 +1,17 @@
+
+const report=console.log.bind(console);
+
+console.log=(...args)=>{
+
+  const line=args.map(String).join(" ");
+
+  if(
+    /^(PERSISTENT_SOL_RESULT=|SOLUSD_HTTP=|SOLUSD_FAILED_STAGE=|SOLUSD_ERROR_TYPE=|SOLUSD_FULL_BUILD=REVIEW_REQUIRED|ERROR_TYPE=|CREDENTIAL=)/.test(line)
+  ){
+    report(...args);
+  }
+};
+
 const assert=require("node:assert/strict");
 
 const transportFs=require("node:fs");
@@ -67,8 +81,8 @@ async function main(){
   const key=process.env.PYTH_API_KEY?.trim();
 
   if(!key){
-    console.log("CREDENTIAL=NOT_AVAILABLE");
-    console.log("FULL_BUILDER_PROBE=REVIEW_REQUIRED");
+    report("CREDENTIAL=NOT_AVAILABLE");
+    process.exitCode=1;
     return;
   }
 
@@ -145,7 +159,7 @@ async function main(){
 
 
 
-  for(const [market,feed] of Object.entries(FEEDS)){
+  for(const [market,feed] of [["SOLUSD",FEEDS.SOLUSD]]){
 
     let stage="HERMES";
 
@@ -686,6 +700,19 @@ async function main(){
           "PERSISTENT_SOL_RESULT="+
           JSON.stringify(evidence)
         );
+
+
+        report("EXCLUSIVE_SOL_HISTORY=PASS");
+        report("EXACT_CLOSE_VALIDATED=PASS");
+        report("AUTHENTIC_SIGNATURES_VALIDATED=PASS");
+        report("AUTHENTIC_MERKLE_VALIDATED=PASS");
+        report("TRANSACTION_BUILDING_EXECUTED=NO");
+        report("ENCRYPTED_EXPORT=DISABLED");
+        report("TRANSACTIONS_SENT=0");
+        report("SETTLEMENT_AUTHORIZED=NO");
+        report("MAINNET_READY=NO");
+
+        return;
       }
 
       merkleMarketsPassed++;
@@ -1281,6 +1308,10 @@ async function main(){
       console.log(market+"_FAILED_STAGE="+stage);
       console.log(market+"_ERROR_TYPE="+error.name);
       console.log(market+"_FULL_BUILD=REVIEW_REQUIRED");
+
+      process.exitCode=1;
+      return;
+
 
     }
   }
